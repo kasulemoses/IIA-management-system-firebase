@@ -20,7 +20,9 @@
   "dependencies": {
     "firebase": "13.4.0",
     "firebase-admin": "14.5.1",
+    "jsqr": "1.4.0",
     "next": "16.4.6",
+    "qrcode": "1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "0.0.1"
@@ -28,6 +30,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.19.4",
+    "@types/qrcode": "1.5.6",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "csv-parse": "^7.0.3",

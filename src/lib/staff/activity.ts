@@ -2,7 +2,7 @@ import "server-only";
 import { FieldValue, type Firestore, type Transaction } from "firebase-admin/firestore";
 import type { Actor } from "../../features/access/model.ts";
 
-export type ActivityArea = "events" | "members" | "staff" | "payments";
+export type ActivityArea = "events" | "members" | "staff" | "payments" | "checkIn";
 
 export interface Activity {
   area: ActivityArea;

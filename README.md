@@ -117,6 +117,32 @@ Every record, approval and rejection is in the activity log.
 | `receiptAccess/{sha256(token)}` | Link from a private receipt token to its receipt |
 | `counters/receipts-{year}` | Next receipt sequence |
 
+## Tickets and check-in
+
+Every participant gets a ticket when they register, whether or not they have paid. The ticket link (`/tickets/<token>`) is shown after registration and included in the confirmation email. The page shows a QR code holding its own link. Only a hash of the token is stored, and the page is kept out of search engines.
+
+The staff **Check-in** workspace lists events from a day before they start until a day after they end:
+- **Scanning.** Desks scan with a handheld scanner, which types the link into the ticket box, or with the device camera. The camera uses the browser's built-in QR reader where it exists and [jsQR](https://github.com/cozmo/jsQR) elsewhere, so it works on iPhones too. The camera keeps scanning, so a queue moves without tapping.
+- **Each ticket is admitted once.** A transaction checks the registration. A second scan, from any desk, shows when, where and by whom the person was admitted. Two desks scanning at the same moment admit the person once.
+- **Unpaid places.** Places are held before payment (§9.5), so an unpaid ticket shows *Payment pending*. Check-in staff send the person to an events officer, who may admit them; the check-in records that payment was pending.
+- **No QR code.** Desks search by name (word beginnings, accents ignored), full phone number or invoice number. Results show only the last three digits of the phone number.
+- **Live count.** Every desk shows how many people are checked in, refreshed every 15 seconds and after each scan.
+- **Mistakes.** The person who made a check-in, or an events officer, can undo it.
+
+| Permission | Roles |
+| --- | --- |
+| `checkin.scan`: scan, search and admit paid or free tickets | Check-in staff, events officer |
+| `checkin.manage`: admit unpaid tickets, undo anyone's check-in | Events officer |
+
+Hired check-in companies and volunteers (§1, 6–10 per event) should be given **Check-in staff** with an end date, so their access ends after the event. Each check-in records the desk name, staff member and time, and appears in the activity log.
+
+| Collection | Holds |
+| --- | --- |
+| `ticketAccess/{sha256(token)}` | Link from a private ticket token to its event registration |
+| `eventRegistrations/{slug}/entries/{id}` | Adds `search` keys, `checkedIn` and `checkIn` (time, staff member, desk, whether payment was pending) |
+
+Registrations made before tickets existed have no ticket link or search keys. There are no such registrations in production yet.
+
 ## Public event data
 
 The application reads the default Firestore database using the Firebase client SDK in a server-only module. Firestore rules allow public reads of individual documents in `publicEvents`. Client writes and other collections have no allow rule. Everything written into a public document can be read directly, including any fields that the website does not display. Publish only information approved for the public website.
@@ -155,7 +181,7 @@ The integration suite signs in disposable users on the real local Auth and Fires
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 and 3101, exercise event publishing and staff access administration with several roles, check desktop and narrow layouts, and save screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3105. They exercise event publishing, staff access, registration, payments and check-in with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
 
 ```sh
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:browser"
