@@ -70,9 +70,23 @@ test("desktop and mobile staff journeys against the running Next.js app and Fire
   await staff.getByRole("button", { name: "Create event" }).click();
   await staff.getByLabel("Event title").fill(title);
   await staff.getByLabel("Public link ending").fill(slug);
-  await staff.getByLabel("Starts at (Kampala time)").fill("2085-05-01T09:00");
-  await staff.getByLabel("Public venue or delivery mode").fill("Demo hall");
   await staff.getByLabel("Public description").fill("A fictional event for browser verification.");
+  await staff.getByLabel("Starts").fill("2085-05-01T09:00");
+  await staff.getByLabel("Ends").fill("2085-05-01T17:00");
+  await staff.getByLabel("Venue name and address").fill("Demo hall");
+  await staff.getByLabel("Price (UGX)").nth(0).fill("150,000");
+  await staff.getByLabel("Price (UGX)").nth(1).fill("two hundred");
+  // Error state: an unreadable price is refused by the server and nothing is saved.
+  await staff.getByRole("button", { name: "Save draft" }).click();
+  await staff.getByRole("alert").filter({ hasText: "whole-shilling price for ticket 2" }).waitFor();
+  await staff.getByLabel("Price (UGX)").nth(1).fill("200000");
+  await staff.getByLabel("In person and online").check();
+  await staff.getByLabel("Online joining link").fill("https://meet.example.test/private-" + run);
+  await staff.getByRole("button", { name: "Add ticket type" }).click();
+  await staff.getByLabel("Ticket name").nth(2).fill("Student");
+  await staff.getByLabel("Price (UGX)").nth(2).fill("0");
+  await staff.getByLabel("CPD hours").fill("6");
+  await staff.getByLabel("Maximum participants").fill("1000");
   await staff.getByRole("button", { name: "Save draft" }).click();
   await staff.getByText("Draft saved.", { exact: true }).waitFor();
   await staff.getByRole("button", { name: "Preview saved version" }).click();
@@ -94,12 +108,18 @@ test("desktop and mobile staff journeys against the running Next.js app and Fire
   await visitor.getByRole("link", { name: title }).click();
   await visitor.waitForURL(base + "/events/" + slug);
   await visitor.getByRole("heading", { name: title }).waitFor();
-  await visitor.getByText("Demo hall").waitFor();
+  await visitor.getByText("Demo hall · also online").waitFor();
+  await visitor.getByText("UGX 150,000").waitFor();
+  await visitor.getByText("UGX 200,000").waitFor();
+  await visitor.getByText("Free", { exact: true }).waitFor();
+  await visitor.getByText("up to 1,000 participants", { exact: false }).waitFor();
+  assert.equal(await visitor.getByText("meet.example.test").count(), 0, "the private link must not be shown");
   await verifyWidth(visitor);
   await visitor.screenshot({ path: "test-results/public-event-mobile.png", fullPage: true });
 
   await staff.setViewportSize({ width: 390, height: 844 });
   await verifyWidth(staff);
+  await staff.screenshot({ path: "test-results/staff-editor-mobile.png", fullPage: true });
   await staff.getByLabel("Event title").fill(title + " revised");
   await staff.getByRole("button", { name: "Save draft" }).click();
   await staff.getByText("Draft saved.", { exact: true }).waitFor();
