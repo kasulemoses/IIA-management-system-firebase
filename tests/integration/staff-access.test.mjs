@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { test } from "node:test";
 import { getFirestore } from "firebase-admin/firestore";
-import { staffAdmin } from "../../src/lib/firebase/staff-admin.ts";
+import { adminApp } from "../../src/lib/firebase/admin.ts";
 import { grantAccess, listActivity, listStaff, myAccess, revokeAccess } from "../../src/features/access/service.ts";
 import { listDrafts } from "../../src/features/staff-events/service.ts";
 import { signInWith } from "../support/staff.mjs";
@@ -15,7 +15,7 @@ if (process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8080" ||
 }
 process.env.FIREBASE_PROJECT_ID = projectId;
 const runId = randomUUID();
-const app = staffAdmin();
+const app = adminApp();
 const inDays = n => new Date(Date.now() + n * 86_400_000);
 const kampalaDate = date => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Kampala" }).format(date);
 

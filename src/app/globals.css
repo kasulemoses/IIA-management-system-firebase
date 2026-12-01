@@ -8,3 +8,10 @@
   outline: 3px solid #c48121;
   outline-offset: 4px;
 }
+
+/* Public forms */
+.registration label { display: grid; gap: .4rem; font-weight: 600; }
+.registration label.choice { display: flex; align-items: center; gap: .6rem; font-weight: 400; }
+.registration input:not([type=radio]):not([type=checkbox]) { border: 1px solid #78716c; border-radius: .25rem; padding: .6rem; font-weight: 400; width: 100%; background: white; }
+.registration small { font-weight: 400; color: #57534e; }
+.registration label.ticket-option { display: flex; align-items: flex-start; gap: .75rem; padding: 1rem; font-weight: 400; }
