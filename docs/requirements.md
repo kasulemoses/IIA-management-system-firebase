@@ -137,3 +137,9 @@ Done: git baseline, Firebase JS SDK 13 upgrade, role → permission model with t
 
 Moved to the first feature that needs it: the two-person approval (maker–checker) workflow. It will be built with Finance payment confirmation in Phase 1, so its first use is tested end to end rather than built speculatively. The shared staff and public app shell is likewise built with the Phase 1 event pages.
 
+### Phase 1 progress
+
+- Slice 1 (PR #2): event details, member and non-member tickets, capacity, CPD hours.
+- Slice 2 (PR #3): registration with pay-later invoices, staff registrations list.
+- Slice 3 (this change): Finance payment confirmation with two-person approval, flags for problem payments, receipts. This completes the two-person approval workflow deferred from Phase 0.
+

@@ -34,8 +34,8 @@ export interface Attendee {
   attendance: Attendance;
 }
 
-export type PaymentStatus = "unpaid" | "notRequired";
-export const paymentLabels: Record<PaymentStatus, string> = { unpaid: "Awaiting payment", notRequired: "No payment needed" };
+export type PaymentStatus = "unpaid" | "paid" | "notRequired";
+export const paymentLabels: Record<PaymentStatus, string> = { unpaid: "Awaiting payment", paid: "Paid", notRequired: "No payment needed" };
 
 export const registrationLimits = { name: 150, email: 254, phone: 30, organisation: 200, jobTitle: 120, memberNumber: 150 } as const;
 

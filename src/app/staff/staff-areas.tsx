@@ -10,16 +10,19 @@ import { MembersWorkspace } from "./members-workspace";
 import { StaffAccessWorkspace } from "./staff-access-workspace";
 import { ActivityWorkspace } from "./activity-workspace";
 import { RegistrationsWorkspace } from "./registrations-workspace";
+import { PaymentsWorkspace } from "./payments-workspace";
 
 type Access = Extract<Awaited<ReturnType<typeof getMyAccess>>, { ok: true }>["value"];
 
+/** Each workspace appears when the person holds any one of its permissions. */
 const workspaces = [
-  { id: "events", label: "Events", permission: "events.draft" },
-  { id: "registrations", label: "Registrations", permission: "registrations.read" },
-  { id: "members", label: "Members", permission: "members.manage" },
-  { id: "staff", label: "Staff access", permission: "staff.manage" },
-  { id: "activity", label: "Activity", permission: "activity.read" },
-] as const satisfies readonly { id: string; label: string; permission: Permission }[];
+  { id: "events", label: "Events", anyOf: ["events.draft"] },
+  { id: "registrations", label: "Registrations", anyOf: ["registrations.read"] },
+  { id: "payments", label: "Payments", anyOf: ["payments.record", "payments.approve"] },
+  { id: "members", label: "Members", anyOf: ["members.manage"] },
+  { id: "staff", label: "Staff access", anyOf: ["staff.manage"] },
+  { id: "activity", label: "Activity", anyOf: ["activity.read"] },
+] as const satisfies readonly { id: string; label: string; anyOf: readonly Permission[] }[];
 
 type WorkspaceId = (typeof workspaces)[number]["id"];
 
@@ -39,7 +42,7 @@ export function StaffAreas({ user }: { user: User }) {
 
   if (error) return <p role="alert">{error} <button onClick={() => setAttempt(a => a + 1)}>Retry</button></p>;
   if (!access) return <p role="status">Opening workspace…</p>;
-  const available = workspaces.filter(w => access.permissions.includes(w.permission));
+  const available = workspaces.filter(w => w.anyOf.some(p => access.permissions.includes(p)));
   if (!available.length) return <p role="alert">Your account has no access to a staff workspace.</p>;
   const current = available.find(w => w.id === active) ?? available[0];
   const temporary = access.roles.filter(r => r.expiresAt);
@@ -53,6 +56,7 @@ export function StaffAreas({ user }: { user: User }) {
     </nav>}
     {current.id === "events" && <EventsWorkspace user={user} />}
     {current.id === "registrations" && <RegistrationsWorkspace user={user} />}
+    {current.id === "payments" && <PaymentsWorkspace user={user} />}
     {current.id === "members" && <MembersWorkspace user={user} />}
     {current.id === "staff" && <StaffAccessWorkspace user={user} />}
     {current.id === "activity" && <ActivityWorkspace user={user} />}
