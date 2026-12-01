@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Publishing creates a public-only copy. Drafts and private data live elsewhere.
+    match /publicEvents/{eventId} {
+      allow read: if true;
+    }
+  }
+}

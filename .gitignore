@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.vercel/
+.firebase/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+*-debug.log
+.DS_Store
