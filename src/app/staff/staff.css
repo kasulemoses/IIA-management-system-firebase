@@ -28,3 +28,21 @@
 .staff .checkin-result.ok .checkin-heading { color: #0f766e; }
 .staff .checkin-result.stop .checkin-heading { color: #b91c1c; }
 .staff .checkin-result.wait .checkin-heading { color: #b45309; }
+.staff .report-tiles { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.staff .report-tiles.money { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.staff .report-tiles + * { margin-top: 1.5rem; }
+.staff .report-tile { background: white; border: 1px solid #d6d3d1; border-radius: .5rem; padding: .85rem 1rem; break-inside: avoid; }
+.staff .report-tile dt { font-size: .85rem; font-weight: 600; color: #57534e; }
+.staff .report-value { font-size: 1.75rem; font-weight: 700; color: #1c1917; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.2; margin-top: .2rem; }
+.staff .report-note { font-size: .8rem; color: #57534e; margin-top: .15rem; }
+.staff .report-table { width: 100%; border-collapse: collapse; background: white; border: 1px solid #d6d3d1; border-radius: .5rem; }
+.staff .report-table caption { text-align: left; font-size: 1.25rem; font-weight: 600; margin-bottom: .75rem; }
+.staff .report-table th, .staff .report-table td { padding: .55rem .85rem; border-top: 1px solid #e7e5e4; text-align: left; font-weight: 400; overflow-wrap: anywhere; }
+.staff .report-table thead th { border-top: 0; white-space: normal; font-size: .8rem; font-weight: 600; color: #57534e; text-transform: uppercase; letter-spacing: .04em; }
+.staff .report-table tbody th { font-weight: 550; }
+.staff .report-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media print { .staff .report-tile, .staff .report-table { border-color: #a8a29e; } }
+@media (max-width: 639px) {
+  .staff .report-table th, .staff .report-table td { padding: .5rem .55rem; }
+  .staff .report-table thead th { letter-spacing: 0; font-size: .72rem; }
+}

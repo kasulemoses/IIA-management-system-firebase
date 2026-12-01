@@ -55,7 +55,7 @@ export function StaffPortal({ config }: { config: Config }) {
   );
 
   return <div className="staff">
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-stone-300 pb-4">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-stone-300 pb-4 print:hidden">
       <span>{session.user.email}</span>
       <button onClick={() => { setNotice(""); void signOut(session.auth).catch(() => setNotice("Sign-out failed. Try again.")); }}>Sign out</button>
     </div>
