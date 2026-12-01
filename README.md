@@ -67,10 +67,17 @@ The application reads the default Firestore database using the Firebase client S
 | Field | Type | Meaning |
 | --- | --- | --- |
 | Document ID | Lowercase hyphenated slug | Stable link, for example `sample-workshop` |
-| title | Non-empty string | Published event name |
-| description | Non-empty string | Public description, plain text |
-| venue | Non-empty string | Public venue or delivery mode |
-| startsAt | Firestore timestamp | Event start instant |
+| title, description | Non-empty strings | Published name and plain-text description |
+| format | `inPerson`, `online` or `hybrid` | Delivery format |
+| venue | String | Venue name and address; may be empty for online events |
+| startsAt, endsAt, registrationClosesAt | Firestore timestamps | Event schedule; entered in Kampala time |
+| cpdHours | Number | CPD hours, in half hours; 0 when not applicable |
+| capacity | Integer or null | Maximum participants; null means no limit |
+| tickets | Array of `{ id, name, audience, priceUgx }` | `audience` is `member`, `nonMember` or `everyone`; prices are whole shillings, 0 is free |
+| contact | `{ name, email, phone }` | Optional event contact |
+| terms | String | Optional terms and conditions |
+
+The online joining link is stored only in the private draft and is never copied here. Events published before these fields existed show with neutral defaults (in person, no end time, prices to be announced) until they are republished.
 
 Drafts, registrations, member records and private online meeting links belong outside this collection. Removing a public document withdraws the detail page and listing. Legacy public-only entries remain accessible. Creating a new draft with an existing public-only slug is rejected to preserve its contents.
 

@@ -30,10 +30,11 @@ test("directory asks for the next 20 public events and returns display fields on
   assert.equal(structuredQuery.where.fieldFilter.field.fieldPath, "startsAt");
   assert.equal(structuredQuery.orderBy[0].field.fieldPath, "startsAt");
   assert.equal(structuredQuery.limit, 20);
-  assert.deepEqual(events, [{
+  assert.deepEqual(events.map(({ slug, title, description, venue, startsAt }) => ({ slug, title, description, venue, startsAt })), [{
     slug: "test-workshop", title: "Workshop", description: "A test event.",
     venue: "Main hall", startsAt: new Date(timestamp),
   }]);
+  assert.equal("other" in events[0], false);
   assert.match(formatEventTime(events[0].startsAt), /9:00.*EAT/i);
 });
 
@@ -60,4 +61,44 @@ test("an invalid published record surfaces a data error", async (t) => {
   const malformed = { ...document, fields: { ...document.fields, venue: { stringValue: "" } } };
   t.mock.method(globalThis, "fetch", async () => Response.json([{ document: malformed }]));
   await assert.rejects(listUpcomingEvents, /invalid fields/);
+});
+
+test("event details, prices and contact are read for display", async (t) => {
+  const detailed = { ...document, fields: { ...document.fields,
+    format: { stringValue: "hybrid" },
+    endsAt: { timestampValue: "2030-04-11T14:00:00.000Z" },
+    registrationClosesAt: { timestampValue: "2030-04-08T14:00:00.000Z" },
+    cpdHours: { doubleValue: 7.5 }, capacity: { integerValue: "1000" },
+    tickets: { arrayValue: { values: [{ mapValue: { fields: {
+      id: { stringValue: "t-member" }, name: { stringValue: "Member" }, audience: { stringValue: "member" }, priceUgx: { integerValue: "1500000" },
+    } } }] } },
+    contact: { mapValue: { fields: { name: { stringValue: "Events desk" }, email: { stringValue: "events@example.test" }, phone: { stringValue: "" } } } },
+    terms: { stringValue: "No refunds." },
+  } };
+  t.mock.method(globalThis, "fetch", async () => Response.json([{ found: detailed }]));
+  const event = await findPublicEvent("test-workshop");
+  assert.equal(event.format, "hybrid");
+  assert.equal(event.capacity, 1000);
+  assert.equal(event.cpdHours, 7.5);
+  assert.deepEqual(event.tickets, [{ id: "t-member", name: "Member", audience: "member", priceUgx: 1500000 }]);
+  assert.equal(event.contact.name, "Events desk");
+  assert.equal(event.endsAt.toISOString(), "2030-04-11T14:00:00.000Z");
+});
+
+test("events published before event details existed use neutral defaults", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => Response.json([{ found: document }]));
+  const event = await findPublicEvent("test-workshop");
+  assert.equal(event.format, "inPerson");
+  assert.deepEqual(event.tickets, []);
+  assert.equal(event.capacity, null);
+  assert.equal(event.endsAt.valueOf(), event.startsAt.valueOf());
+  assert.equal(event.registrationClosesAt.valueOf(), event.startsAt.valueOf());
+});
+
+test("a malformed ticket is a data error rather than a wrong price", async (t) => {
+  const malformed = { ...document, fields: { ...document.fields, tickets: { arrayValue: { values: [{ mapValue: { fields: {
+    id: { stringValue: "t" }, name: { stringValue: "Member" }, audience: { stringValue: "member" }, priceUgx: { stringValue: "free" },
+  } } }] } } } };
+  t.mock.method(globalThis, "fetch", async () => Response.json([{ found: malformed }]));
+  await assert.rejects(findPublicEvent("test-workshop"), /invalid fields/);
 });
