@@ -1,18 +1,19 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { FieldValue, type DocumentSnapshot, type Firestore, type Transaction } from "firebase-admin/firestore";
-import { staffContext } from "../../lib/staff/context.ts";
+import { staffContext, type StaffContext } from "../../lib/staff/context.ts";
+import { recordActivity } from "../../lib/staff/activity.ts";
 import { WorkflowError } from "../../lib/staff/error.ts";
+import { requirePermission } from "../access/model.ts";
+import { readStaffRecord } from "../access/store.ts";
 import { readMemberRows, type CsvRow } from "./csv.ts";
 import { sources, type ImportRow, type Member, type Source, type Totals } from "./model.ts";
 
 const chunkSize = 100;
 const maxRows = 2000;
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
-type Context = Awaited<ReturnType<typeof staffContext>>;
-
 function requireOfficer(access: DocumentSnapshot) {
-  if (access.get("membershipRole") !== "officer") throw new WorkflowError("Membership officer access is required.");
+  requirePermission(readStaffRecord(access), "members.manage", new Date(), "Membership officer access is required.");
 }
 
 async function officerContext(token: string) {
@@ -77,7 +78,7 @@ export async function confirmMembers(token: string, source: Source, csv: string,
   return commitChunk(ctx, source, file, approvedRows);
 }
 
-async function commitChunk({ db, access, identity }: Context, source: Source, file: ReturnType<typeof fileData>, approvedRows: number[]) {
+async function commitChunk({ db, access, identity, actor: staffActor }: StaffContext, source: Source, file: ReturnType<typeof fileData>, approvedRows: number[]) {
   const ref = db.collection("memberImports").doc(file.id);
   return db.runTransaction(async tx => {
     requireOfficer(await tx.get(access));
@@ -111,6 +112,12 @@ async function commitChunk({ db, access, identity }: Context, source: Source, fi
       ...(!previous ? { source, total: file.rows.length, approvedRows: [...approved], startedBy: actor, startedAt: FieldValue.serverTimestamp() } : {}),
       offset: next, completed, totals, updatedAt: FieldValue.serverTimestamp(),
     }, { merge: true });
+    if (completed) {
+      recordActivity(tx, db, staffActor, {
+        area: "members", action: "members.import", target: file.id,
+        summary: `Imported ${sources[source]} file: ${totals.imported} added, ${totals.existing} existing, ${totals.held} held`,
+      });
+    }
     return { completed, offset: next, totals };
   });
 }

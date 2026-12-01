@@ -14,7 +14,8 @@
     "test": "node --conditions=react-server --test tests/*.test.mjs",
     "profile:members": "node scripts/profile-members.mjs",
     "test:integration": "node --conditions=react-server --test tests/integration/*.test.mjs",
-    "test:browser": "node --test tests/browser/*.test.mjs"
+    "test:browser": "node --test tests/browser/*.test.mjs",
+    "staff:bootstrap": "node scripts/bootstrap-admin.mjs"
   },
   "dependencies": {
     "firebase": "13.4.0",

@@ -1,17 +1,8 @@
 "use server";
 
-import { staffContext } from "@/lib/staff/context";
 import { result } from "@/lib/staff/result";
 import { confirmMembers, previewMembers, readRegister, recentImports } from "@/features/members/import-service";
 import type { Source } from "@/features/members/model";
-
-export async function staffAreas(token: string) {
-  return result((async () => {
-    const { access } = await staffContext(token);
-    const grant = await access.get();
-    return { events: ["editor", "publisher"].includes(grant.get("eventRole")), members: grant.get("membershipRole") === "officer" };
-  })());
-}
 
 export async function previewImport(token: string, source: Source, csv: string) {
   return result(previewMembers(token, source, csv));

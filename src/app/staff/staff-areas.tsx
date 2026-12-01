@@ -2,32 +2,56 @@
 
 import { useEffect, useState } from "react";
 import type { User } from "firebase/auth";
-import { staffAreas } from "./member-actions";
+import { staffRoles, type Permission } from "@/features/access/model";
+import { formatKampalaDate } from "@/lib/format/dates";
+import { getMyAccess } from "./access-actions";
 import { EventsWorkspace } from "./workspace";
 import { MembersWorkspace } from "./members-workspace";
+import { StaffAccessWorkspace } from "./staff-access-workspace";
+import { ActivityWorkspace } from "./activity-workspace";
+
+type Access = Extract<Awaited<ReturnType<typeof getMyAccess>>, { ok: true }>["value"];
+
+const workspaces = [
+  { id: "events", label: "Events", permission: "events.draft" },
+  { id: "members", label: "Members", permission: "members.manage" },
+  { id: "staff", label: "Staff access", permission: "staff.manage" },
+  { id: "activity", label: "Activity", permission: "activity.read" },
+] as const satisfies readonly { id: string; label: string; permission: Permission }[];
+
+type WorkspaceId = (typeof workspaces)[number]["id"];
 
 export function StaffAreas({ user }: { user: User }) {
-  const [areas, setAreas] = useState<{ members: boolean; events: boolean }>();
-  const [active, setActive] = useState<"events" | "members">("events");
+  const [access, setAccess] = useState<Access>();
+  const [active, setActive] = useState<WorkspaceId>();
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let current = true;
-    void user.getIdToken().then(staffAreas).then(r => {
+    void user.getIdToken().then(getMyAccess).then(r => {
       if (!current) return;
-      if (r.ok) { setAreas(r.value); setError(""); } else setError(r.message);
+      if (r.ok) { setAccess(r.value); setError(""); } else setError(r.message);
     }).catch(() => { if (current) setError("Could not load your workspace permissions."); });
     return () => { current = false; };
   }, [user, attempt]);
+
   if (error) return <p role="alert">{error} <button onClick={() => setAttempt(a => a + 1)}>Retry</button></p>;
-  if (!areas) return <p role="status">Opening workspace…</p>;
-  if (!areas.events && !areas.members) return <p role="alert">Your account has no access to a staff workspace.</p>;
-  const showMembers = areas.members && (!areas.events || active === "members");
+  if (!access) return <p role="status">Opening workspace…</p>;
+  const available = workspaces.filter(w => access.permissions.includes(w.permission));
+  if (!available.length) return <p role="alert">Your account has no access to a staff workspace.</p>;
+  const current = available.find(w => w.id === active) ?? available[0];
+  const temporary = access.roles.filter(r => r.expiresAt);
+
   return <>
-    {areas.members && areas.events && <nav aria-label="Staff workspaces" className="mb-5 flex gap-3">
-      <button aria-pressed={!showMembers} onClick={() => setActive("events")}>Events</button>
-      <button aria-pressed={showMembers} onClick={() => setActive("members")}>Members</button>
+    {temporary.length > 0 && <p className="notice mb-5">
+      {temporary.map(r => `${staffRoles[r.role].label} access ends on ${formatKampalaDate(r.expiresAt!)}.`).join(" ")}
+    </p>}
+    {available.length > 1 && <nav aria-label="Staff workspaces" className="mb-6 flex flex-wrap gap-2">
+      {available.map(w => <button key={w.id} aria-pressed={current.id === w.id} onClick={() => setActive(w.id)}>{w.label}</button>)}
     </nav>}
-    {showMembers ? <MembersWorkspace user={user} /> : <EventsWorkspace user={user} />}
+    {current.id === "events" && <EventsWorkspace user={user} />}
+    {current.id === "members" && <MembersWorkspace user={user} />}
+    {current.id === "staff" && <StaffAccessWorkspace user={user} />}
+    {current.id === "activity" && <ActivityWorkspace user={user} />}
   </>;
 }

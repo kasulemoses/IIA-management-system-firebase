@@ -22,13 +22,43 @@ npm run dev
 
 Open http://localhost:3000/events. The seed creates one fictional event for tomorrow, always in the local emulator. Re-running it updates the same document. Start with an empty emulator to see the empty calendar.
 
+## Staff access
+
+Staff sign in at `/staff` with named Firebase Authentication accounts. A Firebase login alone confers nothing: access comes from the private `staffAccess/{uid}` document, written only by server code.
+
+Administrators assign **roles**; the code checks **permissions**. The mapping lives in `src/features/access/model.ts`:
+
+| Role | Permissions today |
+| --- | --- |
+| System administrator | Manage staff access, read activity |
+| Management / Council | Draft and publish events, read activity |
+| Events officer | Draft and publish events |
+| Website editor | Draft events |
+| Membership officer | Member import and register |
+| Finance officer, Check-in staff, Business development | None yet; permissions arrive with their features |
+
+Each role grant has an optional end date (last day, Kampala time, up to 366 days), which is how an administrator delegates access for a set period. Expired grants are ignored without any clean-up job. Rules enforced on the server:
+
+- A temporary administrator cannot grant the administrator role, nor any access that outlasts their own.
+- Only a permanent administrator can remove administrator access. Nobody can remove their own, and the last permanent administrator cannot be removed or made temporary.
+- Removing a role revokes the person's sessions, so it applies immediately.
+- Giving access to an email without an account creates one with no password and shows a one-time password setup link to the administrator.
+
+Every staff action is written to the private `activityLog` collection in the same transaction as the change (event drafts, publication and withdrawal; completed member imports; access grants and removals). Administrators and management read it under **Activity**.
+
+For a new Firebase project, give the first permanent administrator access once from a trusted machine. The person must already have a Firebase Authentication account:
+
+```sh
+FIREBASE_PROJECT_ID=<project> npm run staff:bootstrap -- person@example.org
+```
+
+The script uses application default credentials or the `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` pair, and refuses to run when a permanent administrator already exists.
+
 ## Staff publishing
 
-Open `/staff` and use a local account printed by the staff seed. Re-running the seed rotates those demo passwords. The editor can create, edit and preview drafts. The publisher can also publish the saved version or withdraw it. A draft edit leaves the previous public version visible until the publisher explicitly releases the change. Withdrawing removes the website listing and detail page. It has no effect on event cancellation policy.
+Open `/staff` and use a local account printed by the staff seed (`admin`, `events`, `editor` and `membership` at `example.test`). Re-running the seed rotates those demo passwords. Staff with the draft permission can create, edit and preview drafts. Staff with the publish permission can also publish the saved version or withdraw it. A draft edit leaves the previous public version visible until someone explicitly releases the change. Withdrawing removes the website listing and detail page. It has no effect on event cancellation policy.
 
-Named accounts authenticate through Firebase Authentication (email and password). Each staff server action verifies the ID token and checks a private `staffAccess/{uid}` record. The only accepted `eventRole` values are `editor` and `publisher`. Access is provisioned by an authorised administrator. A Firebase login alone confers no staff permissions. For an actual environment, enable the email/password provider, create a named user in Firebase Auth, and assign their UID the approved role in the private collection.
-
-One Firestore transaction checks the current staff grant and version, updates the draft, applies any public change and creates its audit record under `eventDrafts/{slug}/history/{version}`. The workspace shows the most recent 20 entries. The private audit record stores the actor UID, email where available, operation, version and server timestamp. All event times are entered in Kampala time.
+One Firestore transaction checks the caller's current permissions and the draft version, updates the draft, applies any public change and writes both the per-event history (`eventDrafts/{slug}/history/{version}`) and the central activity record. The workspace shows the most recent 20 history entries. All event times are entered in Kampala time.
 
 ## Public event data
 
@@ -55,13 +85,13 @@ npm run build
 
 Tests exercise the event repository with the real Firebase SDK and simulated Firestore HTTP responses. For a live smoke check, use the emulator instructions above. Follow the seeded event link, open an unknown slug, and stop the emulator to check the unavailable state.
 
-The integration suite signs in disposable users on the real local Auth and Firestore emulators. It covers authorised and denied actions, overlapping edits, public visibility and history.
+The integration suite signs in disposable users on the real local Auth and Firestore emulators. It covers authorised and denied actions, overlapping edits, public visibility, history, staff access grants, delegation limits, revocation and the activity log.
 
 ```sh
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suite starts Next.js on port 3100, exercises the editor, publisher and unassigned roles, checks desktop and narrow layouts, and saves screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 and 3101, exercise event publishing and staff access administration with several roles, check desktop and narrow layouts, and save screenshots under `test-results/`.
 
 ```sh
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:browser"

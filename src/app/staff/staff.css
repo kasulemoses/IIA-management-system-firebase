@@ -7,3 +7,9 @@
 .staff button.primary { color: white; background: #134e4a; border-color: #134e4a; }
 .staff button:disabled { cursor: default; opacity: .55; }
 .staff [role=alert] { color: #9a3412; font-weight: 550; }
+.staff select { border: 1px solid #78716c; border-radius: .25rem; padding: .6rem; font-weight: 400; width: 100%; background: white; }
+.staff label.choice { display: flex; align-items: center; gap: .5rem; font-weight: 400; }
+.staff label.choice input { width: auto; }
+.staff button[aria-pressed=true] { color: white; background: #134e4a; border-color: #134e4a; }
+.staff .notice { background: #fffbeb; border: 1px solid #d97706; border-radius: .4rem; padding: .75rem 1rem; }
+.staff .tag { display: inline-block; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #134e4a; background: #ccfbf1; border-radius: .25rem; padding: .05rem .4rem; margin-right: .35rem; }

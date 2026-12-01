@@ -130,3 +130,10 @@ Later: training and certification portal (including tutors), procurement and job
 | 4. Applications | Online application with PDF uploads, invoice on submission, staff alert email, reviewer checklist, return for correction, approval, IIA Global export |
 | 5. Billing and renewals | June–May year, renewal invoices, reminders, grace and expiry, reactivation, good-standing letters, statement reconciliation |
 | 6. CPD, certificates and integrations | Attendance certificates for paid attendees, CPD records, SMS via AfroSMS, EMiCros ERP sync, payment gateway |
+
+### Phase 0 status
+
+Done: git baseline, Firebase JS SDK 13 upgrade, role → permission model with time-limited grants and delegation limits, staff access workspace, central activity log, first-administrator bootstrap script.
+
+Moved to the first feature that needs it: the two-person approval (maker–checker) workflow. It will be built with Finance payment confirmation in Phase 1, so its first use is tested end to end rather than built speculatively. The shared staff and public app shell is likewise built with the Phase 1 event pages.
+

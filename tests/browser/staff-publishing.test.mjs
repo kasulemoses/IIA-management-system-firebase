@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { chromium } from "playwright-core";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { getFirestore } from "firebase-admin/firestore";
+import { assignRoles } from "../support/staff.mjs";
 
 const projectId = "demo-iia-uganda";
 const base = "http://127.0.0.1:3100";
@@ -16,10 +16,12 @@ const slug = "browser-forum-" + run;
 const title = "Audit forum " + run.slice(0, 8);
 const password = randomUUID();
 
-async function createAccount(app, role) {
-  const email = `${role}-${run}@example.test`;
+const roleFor = { editor: { websiteEditor: null }, publisher: { eventsOfficer: null }, admin: { administrator: null }, unassigned: {} };
+
+async function createAccount(app, label) {
+  const email = `${label}-${run}@example.test`;
   const { uid } = await getAuth(app).createUser({ email, password });
-  if (role !== "unassigned") await getFirestore(app).doc("staffAccess/" + uid).set({ eventRole: role });
+  if (label !== "unassigned") await assignRoles(app, uid, email, roleFor[label]);
   return email;
 }
 

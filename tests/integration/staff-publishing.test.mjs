@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { staffAdmin } from "../../src/lib/firebase/staff-admin.ts";
 import { changeDraft, listDrafts, openDraft } from "../../src/features/staff-events/service.ts";
+import { signInWith } from "../support/staff.mjs";
 import { findPublicEvent, listUpcomingEvents } from "../../src/features/events/public-events.ts";
 
 const projectId = "demo-iia-uganda";
@@ -15,20 +15,8 @@ if (process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8080" ||
 process.env.FIREBASE_PROJECT_ID = projectId;
 const runId = randomUUID();
 
-async function signIn(role) {
-  const email = `${role}-${runId}@example.test`;
-  const password = randomUUID();
-  const user = await getAuth(staffAdmin()).createUser({ email, password });
-  if (role !== "unassigned") {
-    await getFirestore(staffAdmin()).doc("staffAccess/" + user.uid).set({ eventRole: role });
-  }
-  const response = await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-key", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password, returnSecureToken: true }),
-  });
-  assert.equal(response.status, 200);
-  return (await response.json()).idToken;
-}
+const roleFor = { editor: { websiteEditor: null }, publisher: { eventsOfficer: null }, unassigned: {} };
+const signIn = async label => (await signInWith(staffAdmin(), label, roleFor[label], runId)).token;
 
 test("staff sign-in, permission checks, publication and withdrawal against Auth and Firestore", async () => {
   const [editor, publisher, outsider] = await Promise.all(["editor", "publisher", "unassigned"].map(signIn));
@@ -56,6 +44,9 @@ test("staff sign-in, permission checks, publication and withdrawal against Auth 
   const { history } = await openDraft(publisher, slug);
   assert.deepEqual(history.map(entry => entry.operation), ["withdraw", "save", "publish", "save"]);
   assert.match(history[0].actor, /^publisher-/);
+  const log = await getFirestore(staffAdmin()).collection("activityLog").where("target", "==", slug).get();
+  assert.deepEqual(log.docs.map(doc => doc.get("action")).sort(),
+    ["event.publish", "event.save", "event.save", "event.withdraw"]);
   const base = `http://127.0.0.1:8080/v1/projects/${projectId}/databases/(default)/documents/`;
   for (const path of ["eventDrafts/" + slug, "eventDrafts/" + slug + "/history/1"]) {
     assert.equal((await fetch(base + path)).status, 403);

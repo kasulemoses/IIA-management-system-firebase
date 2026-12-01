@@ -5,5 +5,8 @@ service cloud.firestore {
     match /publicEvents/{eventId} {
       allow read: if true;
     }
+    // Everything else (staffAccess, activityLog, eventDrafts, members, ...) has
+    // no client rule and is reachable only through server code that checks
+    // staff permissions with the Admin SDK.
   }
 }
