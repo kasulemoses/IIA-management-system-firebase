@@ -22,6 +22,8 @@ export const permissions = [
   "events.draft",
   "events.publish",
   "registrations.read",
+  "payments.record",
+  "payments.approve",
   "members.manage",
   "staff.manage",
   "activity.read",
@@ -31,9 +33,9 @@ export type Permission = (typeof permissions)[number];
 
 const rolePermissions: Record<StaffRole, readonly Permission[]> = {
   administrator: ["staff.manage", "activity.read"],
-  management: ["events.draft", "events.publish", "registrations.read", "activity.read"],
+  management: ["events.draft", "events.publish", "registrations.read", "payments.approve", "activity.read"],
   membershipOfficer: ["members.manage"],
-  financeOfficer: ["registrations.read"],
+  financeOfficer: ["registrations.read", "payments.record"],
   eventsOfficer: ["events.draft", "events.publish", "registrations.read"],
   websiteEditor: ["events.draft"],
   checkInStaff: [],

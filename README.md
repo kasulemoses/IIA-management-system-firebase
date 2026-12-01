@@ -31,11 +31,12 @@ Administrators assign **roles**; the code checks **permissions**. The mapping li
 | Role | Permissions today |
 | --- | --- |
 | System administrator | Manage staff access, read activity |
-| Management / Council | Draft and publish events, read activity |
-| Events officer | Draft and publish events |
+| Management / Council | Draft and publish events, view registrations, approve payments, read activity |
+| Events officer | Draft and publish events, view registrations |
 | Website editor | Draft events |
 | Membership officer | Member import and register |
-| Finance officer, Check-in staff, Business development | None yet; permissions arrive with their features |
+| Finance officer | View registrations, record payments |
+| Check-in staff, Business development | None yet; permissions arrive with their features |
 
 Each role grant has an optional end date (last day, Kampala time, up to 366 days), which is how an administrator delegates access for a set period. Expired grants are ignored without any clean-up job. Rules enforced on the server:
 
@@ -89,6 +90,32 @@ Two people competing for the last place cannot both get it; the integration suit
 | `mail/{id}` | Outgoing email queue |
 
 None of these collections can be read by browser clients.
+
+## Payments and receipts
+
+Payments made outside the system (MTN Mobile Money, Airtel Money, bank, cash or card) are confirmed in the staff **Payments** workspace. Every payment needs two different people (questionnaire §1.3):
+
+1. **Recording.** A finance officer (`payments.record`) finds the invoice and records the method, the transaction reference, the amount and the date received. Nothing is marked paid yet.
+2. **Decision.** A different person (`payments.approve`, held by management) approves or rejects the payment. The server refuses a decision by the person who recorded it, even if they hold both permissions. A rejection needs a reason.
+3. **Approval** happens in one transaction: the invoice and registration become paid, an `RCT-YYYY-NNNNNN` receipt is issued, and the receipt link is emailed to the payer. The receipt page is `/receipts/<token>`; only a hash of the token is stored. It shows the invoice, payment method, transaction reference, date received, membership number (if any) and the staff member who confirmed it.
+
+**Problems are flagged, not silently accepted** (§2.14):
+- A payment is recorded but flagged when its amount differs from the invoice, the invoice is already paid or cancelled, or another payment for that invoice is awaiting approval.
+- A flagged payment cannot be approved, only rejected with a reason.
+- Every active administrator is emailed when a payment is flagged.
+- A transaction reference that was already recorded (compared without case or spaces) is refused as a data-entry error. Rejecting a payment frees its reference so a corrected entry can be recorded.
+
+Partial payments, refunds and unmatched money (paid without an invoice number) wait on IIA Uganda's answers to §2.10, §2.11 and §2.14.
+
+Every record, approval and rejection is in the activity log.
+
+| Collection | Holds |
+| --- | --- |
+| `payments/{id}` | Recorded payment, flags, recorder, decision and decider |
+| `paymentReferences/{sha256(method, reference)}` | Lock that stops one transaction being recorded twice |
+| `receipts/{number}` | Issued receipt |
+| `receiptAccess/{sha256(token)}` | Link from a private receipt token to its receipt |
+| `counters/receipts-{year}` | Next receipt sequence |
 
 ## Public event data
 
