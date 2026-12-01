@@ -60,9 +60,13 @@ test("participants get a QR ticket; desks scan, search and admit each person onc
   await page.goto(paidTicket);
   await page.getByText(/payment is still due/).waitFor();
 
-  // Before the event, the desk has nothing to check in.
+  // Before the event, it is not offered for check-in. Other suites may leave events open, so
+  // accept either the empty state or a list without this event.
   await signInAs(page, base, desk, password);
-  await page.getByText("No events are open for check-in.").waitFor();
+  const empty = page.getByText("No events are open for check-in.");
+  await empty.or(page.getByText("Choose the event you are checking people in for.")).or(page.getByText(/checked in$/)).first().waitFor();
+  assert.equal(await page.getByRole("button", { name: new RegExp(title) }).count(), 0);
+  assert.equal(await page.getByRole("heading", { name: title }).count(), 0);
   await page.getByRole("button", { name: "Sign out" }).click();
 
   // The event starts.
