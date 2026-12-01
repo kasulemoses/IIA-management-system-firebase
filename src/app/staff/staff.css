@@ -18,3 +18,13 @@
 .staff .ticket-row { display: grid; gap: .75rem; align-items: end; padding: .75rem; border: 1px solid #e7e5e4; border-radius: .4rem; background: #fafaf9; }
 @media (min-width: 640px) { .staff .ticket-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1.2fr) auto; } }
 .staff .panel.flagged { border-color: #d97706; border-left-width: 4px; }
+.staff .checkin-count { font-size: 1.15rem; }
+.staff .checkin-count strong { font-size: 2.25rem; font-weight: 700; color: #134e4a; margin-right: .25rem; }
+.staff .checkin-result { border: 2px solid; border-left-width: 8px; border-radius: .5rem; padding: 1rem 1.25rem; background: white; }
+.staff .checkin-result.ok { border-color: #0f766e; background: #f0fdfa; }
+.staff .checkin-result.stop { border-color: #b91c1c; background: #fef2f2; }
+.staff .checkin-result.wait { border-color: #d97706; background: #fffbeb; }
+.staff .checkin-heading { font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.staff .checkin-result.ok .checkin-heading { color: #0f766e; }
+.staff .checkin-result.stop .checkin-heading { color: #b91c1c; }
+.staff .checkin-result.wait .checkin-heading { color: #b45309; }
