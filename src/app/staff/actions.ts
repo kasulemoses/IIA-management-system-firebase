@@ -1,17 +1,9 @@
 "use server";
 
 import { listDrafts, openDraft, changeDraft } from "@/features/staff-events/service";
-import { WorkflowError, type DraftCommand } from "@/features/staff-events/model";
+import type { DraftCommand } from "@/features/staff-events/model";
 
-async function result<T>(work: Promise<T>) {
-  try {
-    return { ok: true as const, value: await work };
-  } catch (error) {
-    if (error instanceof WorkflowError) return { ok: false as const, message: error.message };
-    console.error("Staff events request failed", (error as { code?: string })?.code ?? "unexpected");
-    return { ok: false as const, message: "Event management is temporarily unavailable. Please try again." };
-  }
-}
+import { result } from "@/lib/staff/result";
 
 export async function getEvents(token: string, after?: string) {
   return result(listDrafts(token, after));

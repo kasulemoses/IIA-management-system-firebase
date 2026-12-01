@@ -6,7 +6,7 @@ import {
   browserSessionPersistence, connectAuthEmulator, getAuth, initializeAuth,
   onAuthStateChanged, signInWithEmailAndPassword, signOut, type Auth, type User,
 } from "firebase/auth";
-import { EventsWorkspace } from "./workspace";
+import { StaffAreas } from "./staff-areas";
 import "./staff.css";
 
 interface Config { projectId: string; apiKey: string; emulator?: string }
@@ -60,6 +60,6 @@ export function StaffPortal({ config }: { config: Config }) {
       <button onClick={() => { setNotice(""); void signOut(session.auth).catch(() => setNotice("Sign-out failed. Try again.")); }}>Sign out</button>
     </div>
     {notice && <p role="alert">{notice}</p>}
-    <EventsWorkspace key={session.user.uid} user={session.user} />
+    <StaffAreas key={session.user.uid} user={session.user} />
   </div>;
 }

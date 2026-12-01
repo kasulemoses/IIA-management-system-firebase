@@ -1,0 +1,132 @@
+# IIA Uganda system — requirements baseline
+
+Source: *IIA Uganda Enhanced System Requirements Questionnaire v2* (prepared by Ropa Tech Solutions, completed by Bridget Namakula, Manager Business Development). This file records what IIA Uganda answered, the rules we derive from it, and the questions still open. Update it when IIA confirms an open item.
+
+Status legend: **Confirmed** = answered in the questionnaire. **Assumed** = our working default until IIA confirms. **Open** = must be asked before the affected feature ships.
+
+## 1. Users, roles and approvals
+
+| Role | Person (today) | Can do |
+| --- | --- | --- |
+| System administrator | Bridget Namakula | Staff accounts, settings, time-limited delegation |
+| Membership officer | Enock Segayi | Review applications, member records |
+| Finance officer | Naswiba Nakiyemba | Confirm payments, invoices, offline payments, finance reports |
+| Events officer | Sulaiman Nsubuga | Create events, manage registrations |
+| Check-in staff / volunteers | Hired company or volunteers (6–10 per event) | Scan tickets only |
+| Management / Council | Bridget Namakula | Reports, final approvals |
+| Website editor | BN, SN, ES | Pages, news, announcements |
+| Business development | — | Membership categories, fees, renewal rules |
+
+- **Confirmed:** ~4 staff users; role-based access; individual named accounts.
+- **Confirmed:** second-person approval (maker–checker) for payments/refunds, membership approvals, fee changes/discounts and data corrections. Final authority for approvals, refunds, fees and event cancellation: Bridget Namakula.
+- **Confirmed:** an administrator can delegate system management to another staff member *for a specified period* → time-bound role grants.
+- **Confirmed:** important actions are recorded with staff name, date and time (audit log).
+- **Confirmed:** membership data visible to Membership and Management; financial reports to Finance and Management.
+- **Open:** MFA policy (suggest: all staff, mandatory for admin and finance). PDPO registration status. Record retention period.
+
+## 2. Money
+
+| Item | Fee (UGX) | Collected online |
+| --- | --- | --- |
+| Annual subscription (Professional) | 450,000 | Yes |
+| Joining / application fee | **50,000 (§2) vs 500,000 (§3) — Open, conflicting** | Yes |
+| Reinstatement / reactivation | 200,000 (plus 450,000 subscription) | Yes |
+| Annual conference | 1,500,000 member / 1,600,000 non-member | Yes |
+| Training / CPD | Varies per event | Yes |
+| Webinars | Sometimes free | Yes |
+| Letter of good standing | Required; fee Open | Yes |
+| Donations | Include | Yes |
+| Exam fees | Not collected locally | No |
+
+- **Confirmed:** no late penalty, no discounts or waivers, no refunds (cases go to Finance directly).
+- **Confirmed:** Finance can export MTN, Airtel and bank statements to Excel/CSV → statement import and reconciliation is feasible.
+- **Confirmed:** duplicated, under/over-paid, reversed or unmatched payments notify the administrator.
+- **Confirmed:** "payment confirmation / receipt" is sent *after Finance approval*.
+- **Open, conflicting:** §2.4 says *invoice only*, but §12 asks for receipts after Finance approval. Assumed: invoice before payment, receipt after Finance confirmation. Receipt format, TIN and EFRIS requirements Open.
+- **Open:** currencies (assumed UGX only), who pays processing charges, instalments, multi-item checkout, one invoice for an organisation's employees, how third-party payments are linked (assumed: payer quotes invoice number; Finance links manually as fallback).
+- **Wish:** card gateway (to be discussed with third parties), MTN/Airtel USSD with preset amounts.
+
+## 3. Membership
+
+- **Confirmed:** only Professional category answered (joining 500,000 / annual 450,000). Other categories Open. One category per person; no category changes.
+- **Confirmed:** membership year runs **June to May**.
+- **Confirmed:** membership numbers are issued by **IIA Global**, not by this system. Approved applicants are uploaded to the IIA Global database. The system stores an internal ID and links the Global ID when it is known.
+- **Confirmed:** eligibility — at least 1 year experience and a reference from a supervisor or IIA Uganda member.
+- **Confirmed:** members may cancel or suspend themselves; no refund.
+- **Confirmed:** lapsed more than 2 years → reactivation fee (200,000) on top of 450,000. Former members contact the Institute to be reinstated rather than reapplying.
+- **Open:** pro-rating for mid-year joiners, activation trigger (approval, payment or both), grace period, reminder schedule and channels, what happens after grace, card/certificate reissue.
+
+### Application
+
+- **Confirmed pain points:** better application experience, PDF document upload, **invoice generated on application**, **email IIA on each completed application**.
+- **Confirmed:** photo attachment; "forgot member ID" option for returning members; highest academic certificate; one supervisor reference.
+- **Confirmed:** incomplete applications are returned by email for completion (not a new application).
+- **Confirmed:** target turnaround 7 days from application.
+- **Open:** which fields are mandatory, declarations wording, account-first vs form-first, review stages, rejection handling, file size limits, save-and-resume window, HR/staff submitting on behalf of applicants.
+
+## 4. Member portal
+
+- **Confirmed:** most visible after login — membership status and member details.
+- **Assumed from suggested features:** status/expiry, renew and pay, application progress, payment history with invoices/receipts, digital card with QR verification, good-standing letter, profile update, event tickets and QR codes, attendance certificates, CPD, notices.
+- **Confirmed:** a letter of good standing confirms annual subscription paid and adherence to the Code of Ethics.
+- **Confirmed:** student membership portal requested (§16.7).
+- **Open:** which profile changes need approval, expired-member access (assumed: log in to renew and view history), member directory.
+
+## 5. Events
+
+- **Main events:** Board & Audit Committee Workshop (Marriott Kampala) and Annual Internal Audit Conference (Speke Resort Munyonyo), usually April or May. Capacity typically 1,000+. AFIIA Conference planned for 2029.
+- **Confirmed pain points:** apply for all events efficiently, upload events efficiently, link events directly to the website, member vs non-member pricing.
+- **Confirmed:** participants **register first and may pay later**; places are held indefinitely. No refunds, cancellations or transfers in the system — handled by Finance.
+- **Confirmed:** reminders periodically (about every 3 days); exact schedule to be agreed.
+- **Confirmed:** SMS tickets risk duplication unless each ticket has a unique verifiable code.
+- **Confirmed:** certificates issued automatically after the event **only to fully-paid participants**; unpaid participants must pay first (and go through management). CPD hours added after successful payment.
+- **Confirmed:** check-in by hired company or volunteers, 6–10 people → multiple desks, scan-only role.
+- **Open:** member-price eligibility (assumed: active paid-up members only), participant fields, group bookings, capacity/waiting list, walk-ins, venue internet and offline check-in, multi-day sessions, private events.
+
+## 6. Notifications
+
+- Email for all lifecycle messages; SMS via existing **AfroSMS** account (credentials to be shared securely, never in the repository).
+- Birthday emails to members requested.
+- Announcements approved and edited by management before sending to all members.
+
+## 7. Data migration and integrations
+
+| Records | Approx. | Current location |
+| --- | --- | --- |
+| Active members | 800 | IIA Global (local register incomplete) |
+| Expired / inactive | 200 | — |
+| Total ever registered | 1,000 | — |
+| Past event attendees | — | Hostalite events app |
+| Payments | — | EMiCros ERP (most accurate financial source) and paper |
+| CPD / training | — | Local files and events app (unreliable) |
+
+- **Confirmed:** migrate everything; members update their own information afterwards.
+- **Confirmed:** integrate with the **EMiCros ERP** and automated email; payment gateway to be discussed.
+- **Confirmed lesson:** the old setup is many small disconnected systems; Finance must re-key data in several places. One system of record is the core goal.
+
+## 8. Priorities (1 = highest)
+
+| Area | Priority |
+| --- | --- |
+| Event creation and registration | 1 |
+| Event payment, tickets and check-in | 1 |
+| Member portal / dashboard | 1 |
+| Staff dashboard and reports | 1 |
+| Migration of existing records | 1 |
+| Membership applications and approvals | 2 |
+| Membership billing and renewals | 2 |
+| CPD and certificates | 3 |
+
+Later: training and certification portal (including tutors), procurement and job adverts, internal audit advisory services.
+
+## 9. Delivery phases
+
+| Phase | Scope |
+| --- | --- |
+| 0. Foundation | Git and CI, dependency health, unified role model with time-limited delegation, maker–checker approvals, audit log, staff and public app shell, design tokens |
+| 1. Events | Full event model and public pages, ticket types with member/non-member pricing, registration (pay later, group), invoices, Finance payment confirmation, QR tickets, multi-desk check-in, event reports |
+| 2. Members and migration | Member accounts and portal, profile updates, import from IIA Global / ERP / Hostalite with exception review |
+| 3. Staff dashboard and reports | Membership, finance and event dashboards, Excel/PDF exports |
+| 4. Applications | Online application with PDF uploads, invoice on submission, staff alert email, reviewer checklist, return for correction, approval, IIA Global export |
+| 5. Billing and renewals | June–May year, renewal invoices, reminders, grace and expiry, reactivation, good-standing letters, statement reconciliation |
+| 6. CPD, certificates and integrations | Attendance certificates for paid attendees, CPD records, SMS via AfroSMS, EMiCros ERP sync, payment gateway |

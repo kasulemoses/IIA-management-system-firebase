@@ -1,3 +1,5 @@
+import { WorkflowError } from "../../lib/staff/error.ts";
+
 export type EventRole = "editor" | "publisher";
 export type Operation = "save" | "publish" | "withdraw";
 
@@ -29,7 +31,7 @@ export interface DraftCommand {
   fields?: EventFields;
 }
 
-export class WorkflowError extends Error {}
+export { WorkflowError };
 
 export function requireRole(role: unknown, operation: Operation): EventRole {
   if (role !== "editor" && role !== "publisher") {
