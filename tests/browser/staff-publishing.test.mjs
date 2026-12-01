@@ -90,7 +90,7 @@ test("desktop and mobile staff journeys against the running Next.js app and Fire
   await staff.getByText("The event is now public.").waitFor();
   await visitor.goto(base + "/events");
   await visitor.getByRole("link", { name: title }).click();
-  assert.equal(new URL(visitor.url()).pathname, "/events/" + slug);
+  await visitor.waitForURL(base + "/events/" + slug);
   await visitor.getByRole("heading", { name: title }).waitFor();
   await visitor.getByText("Demo hall").waitFor();
   await verifyWidth(visitor);
