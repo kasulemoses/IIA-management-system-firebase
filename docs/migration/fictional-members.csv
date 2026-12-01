@@ -1,0 +1,4 @@
+source_record_id,global_member_id,member_status
+ROW-A,DEMO-001,active
+ROW-B,DEMO-001,inactive
+ROW-C,,pending verification
