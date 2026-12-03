@@ -1,5 +1,8 @@
 import { WorkflowError } from "../../lib/staff/error.ts";
+import { matchesWords, wordPrefixes, wordQuery } from "../../lib/text/search.ts";
 import type { PaymentStatus } from "../registrations/model.ts";
+
+export { nameWords } from "../../lib/text/search.ts";
 
 /** Ticket links carry a 32-character random token; only its hash is stored. */
 export const ticketTokenFormat = /^[A-Za-z0-9_-]{32}$/;
@@ -29,13 +32,6 @@ export function ticketTokenFrom(scanned: unknown): string | null {
   return match ? match[1] : null;
 }
 
-const maxPrefix = 20;
-
-/** Lower case, accents removed, letters and digits only, so "Nampijja-Kato" and "nampijja kato" match. */
-export function nameWords(name: string): string[] {
-  return name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-}
-
 /** Uganda numbers compared by their last nine digits: 0772 123456, +256 772 123456 and 772123456 match. */
 export function phoneKey(phone: string): string | null {
   const digits = phone.replace(/\D/g, "");
@@ -47,10 +43,7 @@ export function phoneKey(phone: string): string | null {
  * entry: name-word prefixes, the phone number, and the invoice number.
  */
 export function searchKeys(attendee: { fullName: string; phone: string }, invoiceNumber: string | null): string[] {
-  const keys = new Set<string>();
-  for (const word of nameWords(attendee.fullName)) {
-    for (let length = Math.min(2, word.length); length <= Math.min(word.length, maxPrefix); length++) keys.add(word.slice(0, length));
-  }
+  const keys = new Set(wordPrefixes(attendee.fullName));
   const phone = phoneKey(attendee.phone);
   if (phone) keys.add(phone);
   if (invoiceNumber) keys.add(invoiceNumber.toLowerCase());
@@ -72,15 +65,13 @@ export function parseAttendeeQuery(value: unknown): AttendeeQuery {
     if (!key) throw new WorkflowError("Enter at least seven digits of the phone number.");
     return { key, words: [] };
   }
-  const words = nameWords(text).slice(0, 5);
-  if (!words.length || words.every(w => w.length < 2)) throw new WorkflowError("Enter at least two letters of a name, a phone number or an invoice number.");
-  const longest = words.reduce((a, b) => b.length > a.length ? b : a);
-  return { key: longest.slice(0, maxPrefix), words };
+  const query = wordQuery(text);
+  if (!query) throw new WorkflowError("Enter at least two letters of a name, a phone number or an invoice number.");
+  return query;
 }
 
 export function matchesQuery(fullName: string, query: AttendeeQuery): boolean {
-  const own = nameWords(fullName);
-  return query.words.every(word => own.some(name => name.startsWith(word)));
+  return matchesWords(fullName, query.words);
 }
 
 /** Shows only enough of a phone number for the desk to confirm it with the person. */

@@ -21,7 +21,7 @@ const workspaces = [
   { id: "registrations", label: "Registrations", anyOf: ["registrations.read"] },
   { id: "payments", label: "Payments", anyOf: ["payments.record", "payments.approve"] },
   { id: "checkIn", label: "Check-in", anyOf: ["checkin.scan"] },
-  { id: "members", label: "Members", anyOf: ["members.manage"] },
+  { id: "members", label: "Members", anyOf: ["members.manage", "members.approve"] },
   { id: "staff", label: "Staff access", anyOf: ["staff.manage"] },
   { id: "activity", label: "Activity", anyOf: ["activity.read"] },
 ] as const satisfies readonly { id: string; label: string; anyOf: readonly Permission[] }[];

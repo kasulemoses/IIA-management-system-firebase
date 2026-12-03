@@ -146,6 +146,18 @@ Moved to the first feature that needs it: the two-person approval (maker–check
   - **Assumed:** unpaid participants are admitted only by an events officer.
   - **Assumed:** check-in opens a day before the event and closes a day after it ends.
   - **Still open:** walk-ins, offline check-in for venues without internet, and per-session check-in for multi-day events (§9).
-- Slice 5 (this change): event reports (§10.7). It covers registered, paid, unpaid and checked-in totals, no-shows, tickets, members against non-members, and organisations. It adds income by payment method for Finance and Management (new `finance.read` permission, §11.3) and an attendee list download for Excel, with each download logged. This completes Phase 1.
+- Slice 5 (PR #6): event reports (§10.7). It covers registered, paid, unpaid and checked-in totals, no-shows, tickets, members against non-members, and organisations. It adds income by payment method for Finance and Management (new `finance.read` permission, §11.3) and an attendee list download for Excel, with each download logged. This completes Phase 1.
   - **Still to come:** session/CPD attendance and refunds or cancellations, which follow those features.
+
+### Phase 2 progress
+
+Phase 2 is planned in four slices:
+1. Member records and migration review.
+2. Member accounts and portal.
+3. Profile updates.
+4. ERP payment history and Hostalite past-attendee imports.
+
+- Slice 1 (this change): member records with contact details, category and paid-through date, and a fixed status list (active, expired, suspended, cancelled). It also adds an import that never overwrites, and a review list where Membership corrects or leaves out set-aside rows, with Management approving corrections (two-person rule for data corrections, §1). Staff can search the register by name, email or Global ID.
+  - **Assumed:** the mapping of source status labels, to be confirmed with each source owner.
+  - **Assumed:** Management approves member data corrections.
 
