@@ -29,3 +29,22 @@ export async function idToken(email, password) {
   assert.equal(response.status, 200);
   return (await response.json()).idToken;
 }
+
+/** The newest portal sign-in link queued for `email` in the mail outbox, or null. */
+export async function portalLinkFor(app, email) {
+  const mail = await getFirestore(app).collection("mail").where("to", "==", email).get();
+  const links = mail.docs.filter(d => d.get("category") === "portal.signIn")
+    .sort((a, b) => b.get("queuedAt").toMillis() - a.get("queuedAt").toMillis())
+    .map(d => d.get("message.text").match(/https?:\/\/\S+/)[0]);
+  return { link: links[0] ?? null, count: links.length };
+}
+
+/** Completes email-link sign-in against the Auth emulator, as the browser does, and returns an ID token. */
+export async function idTokenFromLink(email, link) {
+  const oobCode = new URL(link).searchParams.get("oobCode");
+  const response = await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithEmailLink?key=demo-key", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, oobCode, returnSecureToken: true }),
+  });
+  const body = await response.json();
+  return response.ok ? body.idToken : Promise.reject(new Error(body.error?.message ?? "sign-in failed"));
+}
