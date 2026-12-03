@@ -197,11 +197,55 @@ The integration suite signs in disposable users on the real local Auth and Fires
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3106. They exercise event publishing, staff access, registration, payments, check-in and event reports with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3107. They exercise event publishing, staff access, registration, payments, check-in, event reports and the member register with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
 
 ```sh
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:browser"
 ```
+
+## Member register and migration
+
+Members are imported into the register from IIA Global, EMiCros ERP or Hostalite exports in the staff **Members** workspace.
+
+**Import file.** A CSV with `source_record_id`, `global_member_id` and `member_status`. It may also have `full_name`, `email`, `phone`, `organisation`, `category` and `paid_through` (the last day of the latest paid June–May year, `YYYY-MM-DD`). It can be up to 2,000 rows and 1 MiB. Column names ignore case, and other columns are ignored.
+
+**Statuses.** Source labels map to four statuses:
+
+| Status | Labels it covers |
+| --- | --- |
+| Active | active, current, paid, paid up, good standing |
+| Expired | inactive, expired, lapsed, unpaid |
+| Suspended | suspended |
+| Cancelled | cancelled, resigned, former, withdrawn |
+
+Any other label is set aside for review. Only *Active* gives member prices. Membership should confirm the mapping with each source owner.
+
+**Preview, then import.** The preview changes nothing and shows each row as *ready*, *already present* or *set aside*. Importing then works in chunks of 100 and can be resumed if interrupted:
+- **Ready** rows are added.
+- **Already present** rows are skipped.
+- **Set aside:** nothing in the register is overwritten. These rows go to the review list:
+  - missing or repeated identifiers;
+  - unmapped statuses;
+  - invalid email, phone or dates;
+  - a Global ID or email already belonging to another member;
+  - a record that differs from the register.
+
+**Review with two people** (§1: data corrections need a second person):
+1. The Membership officer (`members.manage`) either corrects a row or leaves it out with a reason. A correction is checked against the register at once. A member may be accepted without a Global ID while awaiting IIA Global registration.
+2. Management (`members.approve`) approves the correction or sends it back with a reason. The proposer can never approve their own correction.
+3. Approval adds the member, or updates an existing one, and moves its Global ID and email links.
+
+Every step is in the activity log.
+
+**Register.** Membership and Management can search it by name (word beginnings), email or Global ID.
+
+| Collection | Holds |
+| --- | --- |
+| `members/{sha256(source, sourceId)}` | Member details, `search` keys and where they came from |
+| `memberGlobalIds/{sha256(globalId)}` | Link used to verify member prices at registration |
+| `memberEmails/{sha256(email)}` | Link that will match a member to their portal sign-in |
+| `memberImports/{sha256(source, file)}` | Import progress and totals |
+| `memberExceptions/{importId}-{row}` | A set-aside row, its proposed correction and the outcome |
 
 ## Migration profiling
 
