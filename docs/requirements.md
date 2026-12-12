@@ -70,7 +70,8 @@ Status legend: **Confirmed** = answered in the questionnaire. **Assumed** = our 
 - **Assumed from suggested features:** status/expiry, renew and pay, application progress, payment history with invoices/receipts, digital card with QR verification, good-standing letter, profile update, event tickets and QR codes, attendance certificates, CPD, notices.
 - **Confirmed:** a letter of good standing confirms annual subscription paid and adherence to the Code of Ethics.
 - **Confirmed:** student membership portal requested (§16.7).
-- **Open:** which profile changes need approval, expired-member access (assumed: log in to renew and view history), member directory.
+- **Assumed (slice 3):** members change phone and organisation themselves. Name and email changes need the Membership officer's approval, and a new email is confirmed from its inbox first. Category, status, Global ID and paid-through date are changed by IIA only.
+- **Open:** confirm the profile-change approval rules above, expired-member access (assumed: log in to renew and view history), member directory.
 
 ## 5. Events
 
@@ -160,8 +161,13 @@ Phase 2 is planned in four slices:
 - Slice 1 (PR #7): member records with contact details, category and paid-through date, and a fixed status list (active, expired, suspended, cancelled). It also adds an import that never overwrites, and a review list where Membership corrects or leaves out set-aside rows, with Management approving corrections (two-person rule for data corrections, §1). Staff can search the register by name, email or Global ID.
   - **Assumed:** the mapping of source status labels, to be confirmed with each source owner.
   - **Assumed:** Management approves member data corrections.
-- Slice 2 (this change): member portal with passwordless email-link sign-in for addresses in the register. It shows membership status first (§6.1), member details, and the member's event registrations with ticket, invoice and receipt links.
+- Slice 2 (PR #8): member portal with passwordless email-link sign-in for addresses in the register. It shows membership status first (§6.1), member details, and the member's event registrations with ticket, invoice and receipt links.
   - **Assumed:** members sign in with the email held in the register. A member without one, or with an outdated one, asks IIA Uganda to update it.
   - **Assumed:** event registrations are matched to the member by email address.
   - **Still to come:** profile updates (slice 3), payment history from the ERP (slice 4), and renewals, digital card and good-standing letters in Phase 3.
+- Slice 3 (this change): profile updates from the portal.
+  - Phone and organisation change at once.
+  - Name and email go to the Membership officer, a new email being confirmed from its inbox first.
+  - Each applied change is kept in a history, staff decisions are in the activity log, and the member is emailed the outcome.
+  - **Assumed:** the requester and the Membership officer count as the two people for these corrections (§1), so no further approval is needed.
 

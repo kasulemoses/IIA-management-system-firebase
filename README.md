@@ -197,7 +197,7 @@ The integration suite signs in disposable users on the real local Auth and Fires
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3108. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register and the member portal with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3109. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal and profile updates with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
 
 ```sh
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:browser"
@@ -254,7 +254,22 @@ Members sign in at `/portal` with their email address, with no password:
 2. The link opens `/portal` and signs in. The one-time code is removed from the address bar straight away. If the link is opened on another device or browser, the member confirms the address it was sent to first. Used or expired links ask for a new one.
 3. The portal shows **membership status first** (§6.1), then their details (Global ID, category, contact details, paid-through date) and their event registrations. **Ticket**, **Invoice** and **Receipt** issue a fresh private link to that document; earlier links keep working.
 
-Only a verified email is accepted, and the member record's email must still match the link. Registrations appear only if they were made with the same email as the register. A signed-in address with no member record sees *No membership found*. Members cannot change their details yet; that is Phase 2 slice 3.
+Only a verified email is accepted, and the member record's email must still match the link. Registrations appear only if they were made with the same email as the register. A signed-in address with no member record sees *No membership found*.
+
+**Updating details.** **Edit details** in the portal lets members change:
+- **Phone and organisation:** saved at once.
+- **Name and email:** sent to the Membership officer first, because the name is printed on certificates and the email is the member's sign-in.
+  - A new email must be confirmed from its inbox first. The link works for 24 hours.
+  - The request then appears under **Profile change requests** in the staff Members workspace. The Membership officer (`members.manage`) approves it or turns it down with a reason the member sees. Management can see the list but not decide.
+  - Approval updates the register and its search, and moves the member's sign-in link to the new email. Both the old and new addresses are emailed.
+  - Nobody reviews a change to their own record. A member has one name or email request open at a time and can withdraw it.
+
+Category, status, Global ID and paid-through date stay with IIA Uganda. Every applied change is kept in `members/{id}/history`, and staff decisions are in the activity log. A later import row that differs from an updated record is set aside for review, never overwritten.
+
+| Collection | Holds |
+| --- | --- |
+| `profileRequests/{memberId}` | The member's latest name or email request: changes, state, confirmation, decision |
+| `members/{id}/history/{id}` | Each applied change, who made it and when |
 
 Production set-up in the Firebase console:
 - Enable **Email link (passwordless sign-in)** under Authentication → Sign-in method.
