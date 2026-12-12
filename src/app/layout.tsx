@@ -20,6 +20,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </Link>
             <nav aria-label="Site" className="flex items-center gap-1 text-[0.95rem] sm:gap-2">
               <Link href="/events" className="rounded-md px-2.5 py-2 text-slate-700 hover:bg-slate-100 hover:text-slate-900">Events</Link>
+              <Link href="/apply" className="rounded-md px-2.5 py-2 text-slate-700 hover:bg-slate-100 hover:text-slate-900">Join</Link>
               <Link href="/staff" className="rounded-md px-2.5 py-2 text-slate-700 hover:bg-slate-100 hover:text-slate-900">Staff</Link>
               <Link href="/portal" className="btn btn-primary ml-1 px-3.5 sm:px-4">Member portal</Link>
             </nav>

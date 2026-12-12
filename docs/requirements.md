@@ -186,7 +186,23 @@ Phase 3 is planned in two slices:
   - **Assumed:** income categories are fixed in code (only event registrations exist today). §11 asks for categories Finance can edit; that follows with membership fees in Phase 5.
   - **Assumed:** "expiring soon" means active members whose paid-through date is within 60 days.
   - **Still to come:** applications awaiting review and returned for correction (Phase 4).
-- Slice 2 (this change): staff reports (§11.1) covering the member list, expiring memberships, payments received and events, each viewable on screen, downloadable for Excel and printable or savable as PDF. Downloads with personal or financial data are logged. This completes Phase 3.
+- Slice 2 (PR #13): staff reports (§11.1) covering the member list, expiring memberships, payments received and events, each viewable on screen, downloadable for Excel and printable or savable as PDF. Downloads with personal or financial data are logged. This completes Phase 3.
   - **Assumed:** a CSV that opens in Excel meets "Excel export", and the browser's print-to-PDF meets "PDF export". A formatted .xlsx workbook or server-generated PDF can follow if IIA needs them.
   - **Not yet possible:** members by sector or district (not recorded), new members by month (the register has no joining date), renewals, applications and approval time (Phases 4–5), bank and mobile money reconciliation (Phase 5), and CPD hours (Phase 6). Each report follows the feature that records its data.
   - **Open (§11.2):** which reports Council and IIA Global need regularly, and in what layout.
+
+### Phase 4 progress
+
+Phase 4 is planned in two slices:
+1. Applying: an applicant account by email link, an application form that saves as you go, PDF and photo uploads, declarations, and on submission a joining-fee invoice, a confirmation to the applicant and an alert to IIA (§3, §4).
+2. Reviewing: reviewer checklist, return for correction by email, approval by a second person, rejection with a reason, creating the member record and welcome email, and the IIA Global export.
+
+- Slice 1 (this change): online applications at `/apply`. Anyone signs in with an emailed link (no password), fills in the form in sections, saves and returns later, uploads documents, and submits. Submission issues the joining-fee invoice, emails the applicant, alerts Membership officers and the IIA notifications inbox, and logs the activity. Approving the invoice's payment marks the application paid.
+  - **Confirmed (§3):** PDF uploads, invoice on application, an email to IIA for each application, photo, highest academic certificate, one supervisor reference, a "forgot member ID" option, at least one year of experience, and a 7-day turnaround (stated to applicants).
+  - **Assumed:** required fields are title, full name, date of birth (18 or over), nationality, national ID or passport, mobile, address, employer, job title, years of experience, highest qualification with institution and year, the supervisor's name, position, organisation, email and phone, and a disciplinary declaration. Gender, alternative phone, sector, professional qualifications, other bodies, previous member number and IIA Global ID are optional.
+  - **Assumed:** four declarations are required (Code of Ethics, information true, data use for membership, service messages); the newsletter is optional.
+  - **Assumed:** only the Professional category is offered online. Other categories need their own rules and fees.
+  - **Assumed:** PDFs up to 4 MB and photos (JPEG or PNG) up to 2 MB. Files are checked by content, stored privately in Firebase Storage and never served to browsers directly.
+  - **Assumed:** anyone whose email is on the member register is told to contact the Membership office for reinstatement rather than applying again (§3: former members are reinstated).
+  - **Open (fee conflict):** §2 gives the joining fee as UGX 50,000 and §3 as UGX 500,000. The fee is configuration (`IIA_APPLICATION_FEE_UGX`), and applications cannot be submitted until it is set. Applicants can still prepare and save drafts.
+  - **Open:** HR submitting on behalf of staff, and whether the application should collect more for IIA Global.

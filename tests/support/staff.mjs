@@ -30,10 +30,10 @@ export async function idToken(email, password) {
   return (await response.json()).idToken;
 }
 
-/** The newest portal sign-in link queued for `email` in the mail outbox, or null. */
-export async function portalLinkFor(app, email) {
+/** The newest sign-in link of `category` queued for `email` in the mail outbox, or null. */
+export async function portalLinkFor(app, email, category = "portal.signIn") {
   const mail = await getFirestore(app).collection("mail").where("to", "==", email).get();
-  const links = mail.docs.filter(d => d.get("category") === "portal.signIn")
+  const links = mail.docs.filter(d => d.get("category") === category)
     .sort((a, b) => b.get("queuedAt").toMillis() - a.get("queuedAt").toMillis())
     .map(d => d.get("message.text").match(/https?:\/\/\S+/)[0]);
   return { link: links[0] ?? null, count: links.length };
