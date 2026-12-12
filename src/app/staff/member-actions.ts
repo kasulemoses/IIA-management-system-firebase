@@ -7,6 +7,7 @@ import {
   approveCorrection, dismissException, listExceptions, proposeCorrection, rejectCorrection,
 } from "@/features/members/review-service";
 import type { MemberFields, Source } from "@/features/members/model";
+import { approveProfileRequest, listProfileRequests, rejectProfileRequest } from "@/features/portal/profile-service";
 
 export async function previewImport(token: string, source: Source, csv: string) {
   return result(previewMembers(token, source, csv));
@@ -34,4 +35,13 @@ export async function approveFix(token: string, id: string) {
 }
 export async function rejectFix(token: string, id: string, reason: string) {
   return result(rejectCorrection(token, id, reason));
+}
+export async function getProfileRequests(token: string) {
+  return result(listProfileRequests(token));
+}
+export async function approveProfile(token: string, memberId: string) {
+  return result(approveProfileRequest(token, memberId));
+}
+export async function rejectProfile(token: string, memberId: string, reason: string) {
+  return result(rejectProfileRequest(token, memberId, reason));
 }

@@ -11,6 +11,7 @@ import { parsePublicEvent, slugFormat } from "../events/public-event-record.ts";
 import type { MemberStatus } from "../members/model.ts";
 import { normaliseEmail, type PaymentStatus } from "../registrations/model.ts";
 import { mayResend, portalSignInUrl, type PortalDocument } from "./model.ts";
+import { requestView, type ProfileRequestView } from "./profile-service.ts";
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 const adminDate = (value: unknown) => value instanceof Timestamp ? value.toDate() : null;
@@ -49,7 +50,7 @@ export async function requestSignInLink(input: string): Promise<void> {
   });
 }
 
-async function findMember(db: Firestore, email: string) {
+export async function findMember(db: Firestore, email: string) {
   const link = await db.doc(`memberEmails/${sha256(email)}`).get();
   if (!link.exists) return null;
   const member = await db.doc(`members/${link.get("memberId")}`).get();
@@ -58,7 +59,7 @@ async function findMember(db: Firestore, email: string) {
 }
 
 /** The signed-in member's verified email. Only email-link sign-in (or another verified address) is accepted. */
-async function memberIdentity(token: string) {
+export async function memberIdentity(token: string) {
   const { identity } = await verifiedIdentity(token);
   if (!identity.email || identity.email_verified !== true) throw new WorkflowError("Sign in with the link sent to your email address.");
   return identity.email.toLowerCase();
@@ -84,6 +85,8 @@ export interface PortalView {
     email: string; phone: string; organisation: string;
   } | null;
   events: PortalEvent[];
+  /** The member's latest name or email change request, if any. */
+  request: ProfileRequestView | null;
 }
 
 /**
@@ -94,9 +97,12 @@ export async function memberPortal(token: string): Promise<PortalView> {
   const email = await memberIdentity(token);
   const db = getFirestore(adminApp());
   const member = await findMember(db, email);
-  if (!member) return { email, member: null, events: [] };
+  if (!member) return { email, member: null, events: [], request: null };
 
-  const events = await db.collection("publicEvents").orderBy("startsAt", "desc").limit(eventsShown).get();
+  const [events, request] = await Promise.all([
+    db.collection("publicEvents").orderBy("startsAt", "desc").limit(eventsShown).get(),
+    db.doc(`profileRequests/${member.id}`).get(),
+  ]);
   const entries = events.empty ? [] : await db.getAll(...events.docs.map(e => db.doc(`eventRegistrations/${e.id}/entries/${sha256(email)}`)));
   const mine = events.docs.flatMap((doc, i) => {
     const entry = entries[i];
@@ -118,6 +124,7 @@ export async function memberPortal(token: string): Promise<PortalView> {
       paidThrough: member.get("paidThrough") || null, email, phone: text("phone"), organisation: text("organisation"),
     },
     events: mine,
+    request: request.exists ? requestView(request) : null,
   };
 }
 

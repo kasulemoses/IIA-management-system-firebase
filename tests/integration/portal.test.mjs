@@ -95,7 +95,7 @@ test("members sign in with an emailed link and see their standing, details, tick
   await db.doc(`members/${memberId}`).update({ status: "expired" });
   assert.equal((await memberPortal(token)).member.status, "expired");
   await db.doc(`members/${memberId}`).update({ email: `moved-${run}@example.test` });
-  assert.deepEqual(await memberPortal(token), { email, member: null, events: [] });
+  assert.deepEqual(await memberPortal(token), { email, member: null, events: [], request: null });
   await assert.rejects(openMyDocument(token, "ticket", slug), /No member record matches/);
 });
 
@@ -108,5 +108,5 @@ test("the portal needs a verified email and shows nothing for addresses outside 
   const email = `verified-${run}@example.test`;
   const password = randomUUID();
   await getAuth(app).createUser({ email, password, emailVerified: true });
-  assert.deepEqual(await memberPortal(await idToken(email, password)), { email, member: null, events: [] });
+  assert.deepEqual(await memberPortal(await idToken(email, password)), { email, member: null, events: [], request: null });
 });
