@@ -29,7 +29,7 @@ Status legend: **Confirmed** = answered in the questionnaire. **Assumed** = our 
 | Item | Fee (UGX) | Collected online |
 | --- | --- | --- |
 | Annual subscription (Professional) | 450,000 | Yes |
-| Joining / application fee | **50,000 (§2) vs 500,000 (§3) — Open, conflicting** | Yes |
+| Joining / application fee | 500,000 (confirmed; supersedes 50,000 in §2) | Yes |
 | Reinstatement / reactivation | 200,000 (plus 450,000 subscription) | Yes |
 | Annual conference | 1,500,000 member / 1,600,000 non-member | Yes |
 | Training / CPD | Varies per event | Yes |
@@ -204,5 +204,5 @@ Phase 4 is planned in two slices:
   - **Assumed:** only the Professional category is offered online. Other categories need their own rules and fees.
   - **Assumed:** PDFs up to 4 MB and photos (JPEG or PNG) up to 2 MB. Files are checked by content, stored privately in Firebase Storage and never served to browsers directly.
   - **Assumed:** anyone whose email is on the member register is told to contact the Membership office for reinstatement rather than applying again (§3: former members are reinstated).
-  - **Open (fee conflict):** §2 gives the joining fee as UGX 50,000 and §3 as UGX 500,000. The fee is configuration (`IIA_APPLICATION_FEE_UGX`), and applications cannot be submitted until it is set. Applicants can still prepare and save drafts.
+  - **Confirmed:** the joining fee is UGX 500,000 (§3; the 50,000 in §2 is superseded). It is set through `IIA_APPLICATION_FEE_UGX` so a future change needs no code release. While it is unset, applicants can save drafts but not submit.
   - **Open:** HR submitting on behalf of staff, and whether the application should collect more for IIA Global.

@@ -218,7 +218,7 @@ export const applicationStates = {
 } as const;
 export type ApplicationState = keyof typeof applicationStates;
 
-/** The joining fee invoiced on submission, from configuration while §2 and §3 disagree (50,000 or 500,000). */
+/** The joining fee invoiced on submission (confirmed UGX 500,000), read from configuration so it can change without a release. */
 export function applicationFee(env: Record<string, string | undefined> = process.env): number | null {
   const raw = env.IIA_APPLICATION_FEE_UGX?.trim();
   if (!raw || !/^\d{1,9}$/.test(raw) || Number(raw) <= 0) return null;
