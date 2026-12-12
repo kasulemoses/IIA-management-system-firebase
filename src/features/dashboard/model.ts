@@ -29,6 +29,7 @@ export function visibleSections(granted: ReadonlySet<Permission>): Set<Dashboard
 export const incomeCategories = {
   events: "Event registrations",
   applications: "Membership applications",
+  subscriptions: "Membership subscriptions",
   other: "Other",
 } as const;
 export type IncomeCategory = keyof typeof incomeCategories;
@@ -36,6 +37,7 @@ export type IncomeCategory = keyof typeof incomeCategories;
 export function incomeCategory(source: { type?: unknown } | null | undefined): IncomeCategory {
   if (source?.type === "eventRegistration") return "events";
   if (source?.type === "membershipApplication") return "applications";
+  if (source?.type === "subscription") return "subscriptions";
   return "other";
 }
 

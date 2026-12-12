@@ -177,6 +177,19 @@ Submitted applications appear in the staff **Applications** workspace (Membershi
 
 Each step runs in one transaction with its activity log entry and emails, and is added to the application's history. Reviewers open documents through `POST /staff/application-document`, which needs their sign-in token and returns the file's bytes; there is never a public link. **Download for IIA Global (CSV)** lists approved members not yet sent and marks them sent; tick "Include members sent before" to download everyone again without marking anything.
 
+## Subscriptions and renewals
+
+The membership year runs from 1 June to 31 May (named like `2026/27`). In the member portal, a member sees the subscription they can pay for now:
+
+| Member | Offered |
+| --- | --- |
+| Not paid for the current year (including new and imported members without a date) | The current year |
+| Paid for the current year | Nothing until 1 April, then the coming year |
+| Paid through 31 May more than 2 years ago | The current year plus the reactivation fee |
+| Suspended or cancelled | Nothing; they contact the Membership office |
+
+**Renew** creates one invoice per member per year (`subscriptions/{memberId}-{yearStart}`, invoice source `subscription`), emails it, and opens it. Asking again reopens the same invoice with a fresh private link. When Management approves the payment, the same transaction moves the member's `paidThrough` to 31 May of that year (never backwards), makes an expired member active, and counts the income as "Membership subscriptions". Fees default to the confirmed UGX 450,000 and 200,000 and can be changed with `IIA_SUBSCRIPTION_FEE_UGX` and `IIA_REACTIVATION_FEE_UGX`.
+
 ## Staff overview
 
 Staff open on **Overview** (questionnaire §11). Each section appears only for roles allowed to see it, and figures are read when the page opens (**Refresh** reloads them).
@@ -261,7 +274,7 @@ The integration suite signs in disposable users on the real local Auth and Fires
 firebase emulators:exec --only auth,firestore,storage --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3114. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports, the staff overview, staff reports, membership applications and their review with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3115. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports, the staff overview, staff reports, membership applications and their review, and subscription renewals with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
 
 ```sh
 firebase emulators:exec --only auth,firestore,storage --project demo-iia-uganda "npm run test:browser"

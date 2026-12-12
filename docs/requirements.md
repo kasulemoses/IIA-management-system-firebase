@@ -206,7 +206,7 @@ Phase 4 is planned in two slices:
   - **Assumed:** anyone whose email is on the member register is told to contact the Membership office for reinstatement rather than applying again (§3: former members are reinstated).
   - **Confirmed:** the joining fee is UGX 500,000 (§3; the 50,000 in §2 is superseded). It is set through `IIA_APPLICATION_FEE_UGX` so a future change needs no code release. While it is unset, applicants can save drafts but not submit.
   - **Open:** HR submitting on behalf of staff, and whether the application should collect more for IIA Global.
-- Slice 2 (this change): reviewing applications in a new staff **Applications** workspace. The Membership officer works through a checklist, opens the documents, and either returns the application to the applicant with a message (emailed; the applicant corrects and resubmits, keeping the same invoice) or recommends it. Management then approves it, sends it back with a reason, or declines it with a reason the applicant is emailed. Approval creates the member record with an IIA Uganda reference (`IIAU-YYYY-NNNNN`; the IIA membership number still comes from IIA Global), links it to the applicant's email so the member portal works straight away, and sends a welcome email. Every step is logged and kept in the application's history. The staff overview counts applications to review, awaiting approval and returned. A CSV for IIA Global lists newly approved members and marks them sent. This completes Phase 4.
+- Slice 2 (PR #15): reviewing applications in a new staff **Applications** workspace. The Membership officer works through a checklist, opens the documents, and either returns the application to the applicant with a message (emailed; the applicant corrects and resubmits, keeping the same invoice) or recommends it. Management then approves it, sends it back with a reason, or declines it with a reason the applicant is emailed. Approval creates the member record with an IIA Uganda reference (`IIAU-YYYY-NNNNN`; the IIA membership number still comes from IIA Global), links it to the applicant's email so the member portal works straight away, and sends a welcome email. Every step is logged and kept in the application's history. The staff overview counts applications to review, awaiting approval and returned. A CSV for IIA Global lists newly approved members and marks them sent. This completes Phase 4.
   - **Assumed:** approval needs a second person (§1). The person who recommended cannot approve, send back or decline, even if they also hold the Management role.
   - **Assumed:** approval waits until the joining fee is paid (confirmed through the existing two-person payment approval).
   - **Assumed:** the 7-day turnaround runs from the latest complete submission, so time an applicant spends correcting a returned application does not count.
@@ -216,3 +216,19 @@ Phase 4 is planned in two slices:
   - **Assumed:** a new member is `active` with no paid-through date. The first annual subscription (UGX 450,000) and its effect on paid-through dates come with renewals in Phase 5.
   - **Assumed:** the IIA Global file holds the IIA Uganda reference, title, name, email, phone, date of birth, gender, nationality, employer, job title, category, highest qualification, professional qualifications, any existing Global or CIA ID, and approval date. Adjust the columns once IIA Global's template is available.
   - **Not yet built:** a screen to record each new member's Global ID once IIA Global replies, and a reminder email when an application passes 7 days (today it is flagged in the queue).
+
+### Phase 5 progress
+
+Phase 5 is planned in four slices:
+1. Subscriptions: the June–May membership year, members renewing and paying from the portal (with reactivation after a lapse of more than 2 years), and payment approval extending the paid-through date.
+2. Renewal run: staff issue renewal invoices in bulk, reminders before and after 31 May, a grace period, and expiry.
+3. Letters of good standing for paid-up members, with verification.
+4. Statement reconciliation: import MTN, Airtel and bank exports and match them to invoices.
+
+- Slice 1 (this change): the member portal shows the subscription the member can pay for now, with its lines and total. **Renew** issues an invoice and opens it; asking again reopens the same invoice with a fresh link. When Management approves the payment, the member's paid-through date moves to 31 May of that year, an expired member becomes active, and the income counts as "Membership subscriptions".
+  - **Confirmed:** membership year June to May; annual subscription UGX 450,000; reactivation UGX 200,000 on top after a lapse of more than 2 years; no late penalties (§2, §3).
+  - **Assumed:** renewing pays for the current membership year only; missed years are not billed.
+  - **Assumed:** renewal for the coming year opens on 1 April.
+  - **Assumed:** suspended and cancelled members cannot renew online; the Membership office reinstates them.
+  - **Assumed:** new members approved online, and imported members without a paid-through date, pay the current year's subscription. Whether the joining fee includes the first year is **Open**.
+  - **Open:** pro-rating for mid-year joiners, the grace period and what happens after it (slice 2).

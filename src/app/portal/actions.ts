@@ -4,6 +4,7 @@ import { memberPortal, openMyDocument, requestSignInLink } from "@/features/port
 import type { PortalDocument } from "@/features/portal/model";
 import { confirmEmailChange, updateMyProfile, withdrawMyRequest } from "@/features/portal/profile-service";
 import type { ProfileFields } from "@/features/portal/profile-model";
+import { myRenewal, startRenewal } from "@/features/subscriptions/service";
 import { result } from "@/lib/staff/result";
 
 export async function sendSignInLink(email: string) {
@@ -23,4 +24,10 @@ export async function withdrawRequest(token: string) {
 }
 export async function confirmNewEmail(confirmToken: string) {
   return result(confirmEmailChange(confirmToken));
+}
+export async function getMyRenewal(token: string) {
+  return result(myRenewal(token));
+}
+export async function renewMembership(token: string) {
+  return result(startRenewal(token));
 }

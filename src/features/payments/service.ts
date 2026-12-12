@@ -1,4 +1,5 @@
 import "server-only";
+import { paidThroughAfter, subscriptionId, subscriptionYear } from "../subscriptions/model.ts";
 import { createHash, randomBytes } from "node:crypto";
 import { FieldValue, Timestamp, getFirestore, type DocumentSnapshot, type Firestore, type Transaction } from "firebase-admin/firestore";
 import { adminApp } from "../../lib/firebase/admin.ts";
@@ -206,13 +207,18 @@ export async function approvePayment(token: string, paymentId: string) {
     if (Number(invoice.get("totalUgx")) !== Number(payment.get("amountUgx"))) {
       throw new WorkflowError("The amount no longer matches the invoice. Reject this payment with a reason.");
     }
-    const source = invoice.get("source") as { type: string; eventSlug?: string; registrationId?: string; applicationId?: string } | undefined;
+    const source = invoice.get("source") as {
+      type: string; eventSlug?: string; registrationId?: string; applicationId?: string; memberId?: string; yearStart?: number;
+    } | undefined;
     const registrationRef = source?.type === "eventRegistration"
       ? db.doc(`eventRegistrations/${source.eventSlug}/entries/${source.registrationId}`) : null;
     const registration = registrationRef ? await tx.get(registrationRef) : null;
     const applicationRef = source?.type === "membershipApplication"
       ? db.doc(`applications/${source.applicationId}`) : null;
     const application = applicationRef ? await tx.get(applicationRef) : null;
+    // A subscription extends the member's paid-through date to the end of the year paid for.
+    const memberRef = source?.type === "subscription" ? db.doc(`members/${source.memberId}`) : null;
+    const member = memberRef ? await tx.get(memberRef) : null;
     const year = kampalaYear(now);
     const counterRef = db.doc(`counters/receipts-${year}`);
     const counter = await tx.get(counterRef);
@@ -226,7 +232,7 @@ export async function approvePayment(token: string, paymentId: string) {
     tx.set(counterRef, { next: sequence + 1, updatedAt: FieldValue.serverTimestamp() });
     tx.create(db.doc(`receipts/${receiptNumber}`), {
       number: receiptNumber, issuedAt: FieldValue.serverTimestamp(), invoiceNumber: invoice.id, paymentId: payment.id,
-      receivedFrom: billTo, memberNumber: registration?.get("attendee.memberNumber") ?? null,
+      receivedFrom: billTo, memberNumber: registration?.get("attendee.memberNumber") ?? member?.get("globalId") ?? null,
       lines: invoice.get("lines"), amountUgx: Number(payment.get("amountUgx")),
       method: payment.get("method"), reference: payment.get("reference"), paidOn: payment.get("paidOn"),
       recordedBy: payment.get("recordedBy"), confirmedBy: ctx.actor, category,
@@ -245,9 +251,23 @@ export async function approvePayment(token: string, paymentId: string) {
     tx.update(invoiceRef, { status: "paid", paidAt: FieldValue.serverTimestamp(), paymentId: payment.id, receiptNumber });
     if (registration?.exists) tx.update(registrationRef!, { "payment.status": "paid", receiptNumber });
     if (application?.exists) tx.update(applicationRef!, { "payment.status": "paid", receiptNumber });
+    let renewed = "";
+    if (member?.exists && source?.type === "subscription") {
+      const paidYear = subscriptionYear(source);
+      const status = member.get("status");
+      const paidThrough = paidThroughAfter(member.get("paidThrough") || null, paidYear);
+      // Suspended and cancelled members stay as they are: the Membership office reinstates them.
+      tx.update(memberRef!, {
+        paidThrough, ...(status === "expired" ? { status: "active" } : {}), updatedAt: FieldValue.serverTimestamp(),
+      });
+      tx.set(db.doc(`subscriptions/${subscriptionId(member.id, paidYear.start)}`), {
+        status: "paid", receiptNumber, paidAt: FieldValue.serverTimestamp(),
+      }, { merge: true });
+      renewed = `; ${member.get("name")} is paid through ${paidThrough}`;
+    }
     recordActivity(tx, db, ctx.actor, {
       area: "payments", action: "payment.approve", target: payment.id,
-      summary: `Approved ${formatUgx(Number(payment.get("amountUgx")))} for ${invoice.id} and issued receipt ${receiptNumber}`,
+      summary: `Approved ${formatUgx(Number(payment.get("amountUgx")))} for ${invoice.id} and issued receipt ${receiptNumber}${renewed}`,
     });
     queueMail(tx, db, {
       to: billTo.email, category: "payment.receipt",
