@@ -8,7 +8,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en-UG">
       <body className="min-h-screen text-slate-900 antialiased">
-        <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur print:hidden">
+        {/* Pinned on wider screens only: on a phone the two-row header would cover too much of the page. */}
+        <header className="z-10 border-b border-slate-200 bg-white/90 backdrop-blur sm:sticky sm:top-0 print:hidden">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
             <Link href="/events" className="flex items-center gap-3" aria-label="IIA Uganda home">
               <span className="logo-tile" aria-hidden="true">IIA</span>
