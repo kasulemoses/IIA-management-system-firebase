@@ -50,7 +50,7 @@ const byCount = <T extends { count: number; label: string }>(a: T, b: T) => b.co
 /** How many organisations the member list shows by name. */
 export const topOrganisations = 15;
 
-export function memberSummary(members: readonly MemberRecord[]) {
+export function memberSummary(members: readonly Pick<MemberRecord, "status" | "category" | "organisation">[]) {
   const statuses = new Map<MemberStatus, number>();
   const categories = new Map<string, Count>();
   const organisations = new Map<string, Count>();
@@ -79,6 +79,9 @@ export function memberSummary(members: readonly MemberRecord[]) {
   };
 }
 
+/** A member as the reports read them: the register's fields without where they were imported from. */
+export type ReportMember = Omit<MemberRecord, "source" | "sourceId"> & { id: string };
+
 export const expiringWindows = [30, 60, 90] as const;
 
 /**
@@ -86,7 +89,7 @@ export const expiringWindows = [30, 60, 90] as const;
  * the window. Members with no paid-through date are counted separately so
  * the list is not silently short.
  */
-export function expiringMembers<M extends MemberRecord>(members: readonly M[], today: string, days: number) {
+export function expiringMembers<M extends Pick<MemberRecord, "status" | "name" | "paidThrough">>(members: readonly M[], today: string, days: number) {
   const until = addDays(today, days);
   const active = members.filter(m => m.status === "active");
   const byDate = (a: M, b: M) => a.paidThrough!.localeCompare(b.paidThrough!) || a.name.localeCompare(b.name);

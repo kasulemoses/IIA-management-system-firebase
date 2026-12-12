@@ -8,13 +8,13 @@ import { permissionsOf, type Permission } from "../access/model.ts";
 import { readStaffRecord } from "../access/store.ts";
 import { incomeCategories, incomeCategory, type IncomeCategory } from "../dashboard/model.ts";
 import { parsePublicEvent } from "../events/public-event-record.ts";
-import { memberStatuses, type MemberRecord, type MemberStatus } from "../members/model.ts";
+import { memberStatuses, type MemberStatus } from "../members/model.ts";
 import { paymentMethods } from "../payments/model.ts";
 import { sheetDateTime, toCsv } from "../reports/model.ts";
 import {
   allowedReports, eventColumns, eventIncomeColumn, expiringColumns, expiringMembers, expiringWindows, isStaffReport,
   memberColumns, memberSummary, paymentColumns, paymentSummary, readPeriod, staffReports,
-  type Period, type ReportPayment, type StaffReport,
+  type Period, type ReportMember, type ReportPayment, type StaffReport,
 } from "./model.ts";
 
 const adminDate = (value: unknown) => value instanceof Timestamp ? value.toDate() : null;
@@ -31,6 +31,11 @@ export interface ReportRequest {
   /** Payments and events: Kampala dates, YYYY-MM-DD. */
   from?: string;
   to?: string;
+}
+
+/** Requests come from the browser, so anything that is not a plain object counts as no options. */
+function readRequest(request: unknown): ReportRequest {
+  return request && typeof request === "object" && !Array.isArray(request) ? request as ReportRequest : {};
 }
 
 async function reportAccess(token: string, report: unknown) {
@@ -58,7 +63,7 @@ async function loadMembers(db: Firestore, status: MemberStatus | "all") {
     id: doc.id, globalId: doc.get("globalId") || null, name: text(doc, "name"), status: doc.get("status") as MemberStatus,
     email: doc.get("email") || null, phone: text(doc, "phone"), organisation: text(doc, "organisation"),
     category: text(doc, "category"), paidThrough: doc.get("paidThrough") || null,
-  } as MemberRecord & { id: string })).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  } satisfies ReportMember)).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
 }
 
 function readStatus(value: unknown): MemberStatus | "all" {
@@ -122,8 +127,8 @@ async function loadEvents(db: Firestore, period: Period, withIncome: boolean) {
 }
 
 /** One report for the screen and for printing (§11, "Export reports to Excel / PDF"). */
-export async function staffReport(token: string, report: StaffReport, request: ReportRequest = {}) {
-  return buildReport(await reportAccess(token, report), report, request);
+export async function staffReport(token: string, report: StaffReport, request?: ReportRequest) {
+  return buildReport(await reportAccess(token, report), report, readRequest(request));
 }
 
 async function buildReport({ ctx, granted }: Awaited<ReturnType<typeof reportAccess>>, report: StaffReport, request: ReportRequest) {
@@ -167,10 +172,10 @@ const plural = (n: number, one: string, many: string) => `${n.toLocaleString("en
  * A report as CSV for Excel. Downloads of personal or financial data are
  * recorded in the activity log with who did it and when.
  */
-export async function staffReportCsv(token: string, report: StaffReport, request: ReportRequest = {}) {
+export async function staffReportCsv(token: string, report: StaffReport, request?: ReportRequest) {
   const access = await reportAccess(token, report);
   const { ctx } = access;
-  const view = await buildReport(access, report, request);
+  const view = await buildReport(access, report, readRequest(request));
   const stamp = kampalaToday();
   switch (view.report) {
     case "members": {

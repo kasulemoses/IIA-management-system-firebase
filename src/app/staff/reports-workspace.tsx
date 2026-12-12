@@ -26,7 +26,7 @@ export function ReportsWorkspace({ user }: { user: User }) {
   const [report, setReport] = useState<StaffReport>();
   const [status, setStatus] = useState<MemberStatus | "all">("all");
   const [days, setDays] = useState<number>(60);
-  const [period, setPeriod] = useState({ from: "", to: "" });
+  const [period, setPeriod] = useState<{ from?: string; to?: string }>({});
   const [view, setView] = useState<View>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -54,11 +54,11 @@ export function ReportsWorkspace({ user }: { user: User }) {
     payments: { from: today.slice(0, 8) + "01", to: today },
     events: { from: today.slice(0, 5) + "01-01", to: today.slice(0, 5) + "12-31" },
   };
-  const range = period.from ? period : defaults[chosen] ?? period;
+  const range = { from: period.from ?? defaults[chosen]?.from ?? "", to: period.to ?? defaults[chosen]?.to ?? "" };
   const request = { status, days, ...range };
 
   function choose(next: StaffReport) {
-    setReport(next); setView(undefined); setError(""); setPeriod({ from: "", to: "" });
+    setReport(next); setView(undefined); setError(""); setPeriod({});
   }
 
   async function show(event?: FormEvent) {
@@ -80,7 +80,8 @@ export function ReportsWorkspace({ user }: { user: User }) {
       link.href = URL.createObjectURL(new Blob([r.value.csv], { type: "text/csv;charset=utf-8" }));
       link.download = r.value.filename;
       link.click();
-      URL.revokeObjectURL(link.href);
+      // Revoking at once can cancel the download in Firefox and Safari.
+      setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
     } catch { setError("Could not prepare the download. Try again."); }
     finally { setDownloading(false); }
   }
@@ -109,9 +110,9 @@ export function ReportsWorkspace({ user }: { user: User }) {
         </label>}
         {(chosen === "payments" || chosen === "events") && <>
           <label>From<input type="date" required value={range.from} max={range.to || undefined}
-            onChange={e => { setPeriod({ ...range, from: e.target.value }); setView(undefined); }} /></label>
+            onChange={e => { setPeriod(p => ({ ...p, from: e.target.value })); setView(undefined); }} /></label>
           <label>To<input type="date" required value={range.to} min={range.from || undefined}
-            onChange={e => { setPeriod({ ...range, to: e.target.value }); setView(undefined); }} /></label>
+            onChange={e => { setPeriod(p => ({ ...p, to: e.target.value })); setView(undefined); }} /></label>
         </>}
       </div>
       <div className="flex flex-wrap gap-3">
@@ -150,7 +151,8 @@ interface Column<T> { label: string; num?: boolean; cell: (row: T) => ReactNode 
 
 /** A table that scrolls sideways on a phone rather than squeezing its columns. */
 function DataTable<T>({ caption, columns, rows, keyOf }: { caption: string; columns: Column<T>[]; rows: readonly T[]; keyOf: (row: T) => string }) {
-  return <div className="overflow-x-auto print:overflow-visible">
+  // Focusable so keyboard users can scroll a wide table sideways on a phone.
+  return <div className="overflow-x-auto print:overflow-visible" role="group" aria-label={caption} tabIndex={0}>
     <table className="report-table data min-w-[36rem] print:min-w-0">
       <caption>{caption}</caption>
       <thead><tr>{columns.map(c => <th key={c.label} scope="col" className={c.num ? "num" : ""}>{c.label}</th>)}</tr></thead>

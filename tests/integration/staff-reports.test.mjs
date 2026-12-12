@@ -47,6 +47,8 @@ test("staff open and download the reports their roles allow, and downloads are l
   await addMemberWithEmail(app, { globalId: "RP3-" + run, email: `rp3-${run}@example.test`, name: `Paul ${run}`, status: "suspended" });
 
   const all = await staffReport(officer.token, "members");
+  assert.equal((await staffReport(officer.token, "members", null)).status, "all", "missing options mean the defaults");
+  assert.equal((await staffReport(officer.token, "members", "suspended")).status, "all");
   const mine = all.members.filter(m => m.globalId?.endsWith(run));
   assert.equal(mine.length, 3);
   assert.equal(all.summary.total, all.members.length);
