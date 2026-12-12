@@ -25,3 +25,19 @@ test("every membership status has wording for the member", () => {
   for (const s of ["suspended", "cancelled"]) assert.equal(standing[s].tone, "stop");
   for (const s of Object.values(standing)) assert.ok(s.detail.length > 20);
 });
+
+test("profile details are checked and split into immediate and reviewed changes", async () => {
+  const { checkProfile, planProfileChange } = await import("../src/features/portal/profile-model.ts");
+  const current = { name: "Agnes Akello", email: "agnes@example.test", phone: "+256 772 000111", organisation: "Audit Office" };
+  assert.deepEqual(checkProfile({ name: "  Agnes   Akello ", email: " AGNES@Example.test", phone: "", organisation: " " }),
+    { name: "Agnes Akello", email: "agnes@example.test", phone: "", organisation: "" });
+  assert.throws(() => checkProfile({ name: "A", email: "nope", phone: "call me", organisation: "" }),
+    /enter your full name, enter a valid email address, enter a phone number/);
+  assert.throws(() => checkProfile(undefined), /full name/);
+
+  assert.deepEqual(planProfileChange(current, { ...current }), { contact: {}, reviewed: {} });
+  assert.deepEqual(planProfileChange(current, { ...current, phone: "+256 700 123456", organisation: "" }),
+    { contact: { phone: "+256 700 123456", organisation: "" }, reviewed: {} });
+  assert.deepEqual(planProfileChange(current, { ...current, name: "Agnes Akello Nambi", email: "new@example.test" }),
+    { contact: {}, reviewed: { name: "Agnes Akello Nambi", email: "new@example.test" } });
+});
