@@ -44,6 +44,8 @@
 .staff .report-table thead th { border-top: 0; white-space: normal; font-size: .75rem; font-weight: 600; color: var(--color-slate-600); background: var(--color-slate-50); text-transform: uppercase; letter-spacing: .04em; }
 .staff .report-table tbody th { font-weight: 550; }
 .staff .report-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Data tables break only words too long for their column, so "Professional" stays whole. */
+.staff .report-table.data th, .staff .report-table.data td { overflow-wrap: break-word; }
 @media print { .staff .report-tile, .staff .report-table { border-color: var(--color-slate-400); box-shadow: none; } }
 @media (max-width: 639px) {
   .staff .report-table th, .staff .report-table td { padding: .5rem .55rem; }

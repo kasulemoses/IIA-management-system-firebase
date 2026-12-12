@@ -181,8 +181,12 @@ Phase 3 is planned in two slices:
 1. Staff overview: membership, finance and event dashboards (§11).
 2. Reports with Excel and PDF exports (§11.1): member list, members by category and employer, new members, expiring memberships, payments by type, period and method, and event registrations, attendance and revenue.
 
-- Slice 1 (this change): the staff overview, the first screen staff see. It covers members by status, memberships expiring within 60 days, waiting review and approval work, payments awaiting approval, income today, this month and this year by category and method, upcoming events with places left, and recent activity. Each section is limited by role (§11.3).
+- Slice 1 (PR #12): the staff overview, the first screen staff see. It covers members by status, memberships expiring within 60 days, waiting review and approval work, payments awaiting approval, income today, this month and this year by category and method, upcoming events with places left, and recent activity. Each section is limited by role (§11.3).
   - **Assumed:** income counts a payment on the day it is approved, and "year" is the calendar year. Finance may prefer the date money was received, or the June–May membership year.
   - **Assumed:** income categories are fixed in code (only event registrations exist today). §11 asks for categories Finance can edit; that follows with membership fees in Phase 5.
   - **Assumed:** "expiring soon" means active members whose paid-through date is within 60 days.
   - **Still to come:** applications awaiting review and returned for correction (Phase 4).
+- Slice 2 (this change): staff reports (§11.1) covering the member list, expiring memberships, payments received and events, each viewable on screen, downloadable for Excel and printable or savable as PDF. Downloads with personal or financial data are logged. This completes Phase 3.
+  - **Assumed:** a CSV that opens in Excel meets "Excel export", and the browser's print-to-PDF meets "PDF export". A formatted .xlsx workbook or server-generated PDF can follow if IIA needs them.
+  - **Not yet possible:** members by sector or district (not recorded), new members by month (the register has no joining date), renewals, applications and approval time (Phases 4–5), bank and mobile money reconciliation (Phase 5), and CPD hours (Phase 6). Each report follows the feature that records its data.
+  - **Open (§11.2):** which reports Council and IIA Global need regularly, and in what layout.
