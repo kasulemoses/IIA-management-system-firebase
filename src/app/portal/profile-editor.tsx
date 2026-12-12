@@ -10,8 +10,8 @@ import { saveProfile, withdrawRequest, type getMyPortal } from "./actions";
 type Portal = Extract<Awaited<ReturnType<typeof getMyPortal>>, { ok: true }>["value"];
 type Request = NonNullable<Portal["request"]>;
 
-const button = "rounded border border-teal-900 px-3 py-1.5 text-sm font-semibold text-teal-900 disabled:opacity-60";
-const primary = "rounded bg-teal-900 px-4 py-2 font-semibold text-white disabled:opacity-60";
+const button = "btn btn-sm";
+const primary = "btn btn-primary";
 
 const describe = (changes: Request["changes"]) =>
   (Object.entries(changes) as [ReviewedField, string][]).map(([key, value]) => `${profileLabels[key].toLowerCase()} to ${value}`).join(" and ");
@@ -32,20 +32,20 @@ export function RequestBanner({ user, request, onChanged }: { user: User; reques
   }
 
   if (request.state === "rejected") {
-    return <div role="note" aria-label="Change request" className="mt-6 rounded-lg border border-orange-300 bg-orange-50 p-5">
+    return <div role="note" aria-label="Change request" className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-5">
       <p className="font-semibold">Your request to change your {describe(request.changes)} was not approved.</p>
       {request.reason && <p className="mt-1">Reason: {request.reason}</p>}
-      <p className="mt-1 text-sm text-stone-700">You can ask again from <strong>Edit details</strong>, or contact IIA Uganda.</p>
+      <p className="mt-1 text-sm text-slate-700">You can ask again from <strong>Edit details</strong>, or contact IIA Uganda.</p>
     </div>;
   }
-  return <div role="note" aria-label="Change request" className="mt-6 rounded-lg border border-teal-700 bg-white p-5">
+  return <div role="note" aria-label="Change request" className="mt-6 rounded-xl border border-brand-700 bg-white p-5">
     <p className="break-words font-semibold">You asked to change your {describe(request.changes)}.</p>
     <p className="mt-1">{request.state === "awaitingEmail"
       ? <>Open the link we emailed to <strong className="break-words">{request.changes.email}</strong> to confirm the new address. The Membership officer then reviews the change.</>
       : "The Membership officer is reviewing it. We will email you when it is decided."}</p>
-    {request.requestedAt && <p className="mt-1 text-sm text-stone-600">Requested {formatKampalaDateTime(request.requestedAt)}</p>}
+    {request.requestedAt && <p className="mt-1 text-sm text-slate-600">Requested {formatKampalaDateTime(request.requestedAt)}</p>}
     <button className={`${button} mt-3`} disabled={busy} onClick={() => void withdraw()}>Withdraw request</button>
-    {error && <p role="alert" className="mt-2 font-semibold text-orange-800">{error}</p>}
+    {error && <p role="alert" className="mt-2 font-semibold text-red-700">{error}</p>}
   </div>;
 }
 
@@ -59,7 +59,7 @@ export function ProfileEditor({ user, member, hasOpenRequest, onSaved }: {
 
   if (!editing) return <div className="mt-4 flex flex-wrap items-center gap-3">
     <button className={button} onClick={() => setEditing(true)}>Edit details</button>
-    <p className="text-sm text-stone-600">Category, status, Global ID and paid-through date are kept by IIA Uganda. Contact them to correct these.</p>
+    <p className="text-sm text-slate-600">Category, status, Global ID and paid-through date are kept by IIA Uganda. Contact them to correct these.</p>
   </div>;
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -83,8 +83,8 @@ export function ProfileEditor({ user, member, hasOpenRequest, onSaved }: {
     finally { setBusy(false); }
   }
 
-  return <form onSubmit={save} className="registration mt-6 grid gap-4 border-t border-stone-200 pt-6" aria-label="Edit your details">
-    <p className="text-sm text-stone-700">Phone and organisation change straight away. A new name or email is checked by the Membership officer first,
+  return <form onSubmit={save} className="registration mt-6 grid gap-4 border-t border-slate-200 pt-6" aria-label="Edit your details">
+    <p className="text-sm text-slate-700">Phone and organisation change straight away. A new name or email is checked by the Membership officer first,
       because your name appears on certificates and your email is how you sign in.</p>
     <div className="grid gap-4 sm:grid-cols-2">
       <label>Full name<input name="name" required minLength={2} maxLength={memberLimits.name} defaultValue={member.name}
@@ -96,8 +96,8 @@ export function ProfileEditor({ user, member, hasOpenRequest, onSaved }: {
       <label>Organisation<input name="organisation" maxLength={memberLimits.organisation} defaultValue={member.organisation}
         autoComplete="organization" disabled={busy} /></label>
     </div>
-    {hasOpenRequest && <p className="text-sm text-stone-700">Name and email are locked while your change request is waiting.</p>}
-    {error && <p role="alert" className="font-semibold text-orange-800">{error}</p>}
+    {hasOpenRequest && <p className="text-sm text-slate-700">Name and email are locked while your change request is waiting.</p>}
+    {error && <p role="alert" className="font-semibold text-red-700">{error}</p>}
     <div className="flex flex-wrap gap-3">
       <button className={primary} disabled={busy}>{busy ? "Saving…" : "Save changes"}</button>
       <button type="button" className={button} disabled={busy} onClick={() => { setEditing(false); setError(""); }}>Cancel</button>

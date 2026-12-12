@@ -145,7 +145,11 @@ test("participants get a QR ticket; desks scan, search and admit each person onc
   await laptop.getByLabel("This desk").fill("Help desk");
   await laptop.getByRole("button", { name: "Scan with camera" }).click();
   const scanned = laptop.getByRole("region", { name: "Payment pending: Peter Ssali" });
-  await scanned.waitFor();
+  // If the camera never reads the code, keep a picture of the desk for the CI artifacts.
+  await scanned.waitFor().catch(async error => {
+    await laptop.screenshot({ path: "test-results/check-in-camera-failure.png", fullPage: true });
+    throw error;
+  });
   await laptop.getByRole("button", { name: "Stop camera" }).click();
   await scanned.getByRole("button", { name: "Admit with payment pending" }).click();
   const admitted = laptop.getByRole("region", { name: "Checked in: Peter Ssali" });

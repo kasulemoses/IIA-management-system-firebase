@@ -213,7 +213,7 @@ function FindAttendee({ user, slug, busy, onCheckIn }: { user: User; slug: strin
     </form>
     {error && <p role="alert" className="mt-3">{error}</p>}
     {matches && matches.length === 0 && <p className="mt-3">Nobody registered for this event matches. Check the spelling, or try a phone number.</p>}
-    {matches && matches.length > 0 && <ul className="mt-4 divide-y divide-stone-200" aria-label="Matching participants">{matches.map(m =>
+    {matches && matches.length > 0 && <ul className="mt-4 divide-y divide-slate-200" aria-label="Matching participants">{matches.map(m =>
       <li key={m.id} className="grid gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-6">
         <div className="min-w-0 break-words">
           <p className="font-semibold">{m.fullName}</p>

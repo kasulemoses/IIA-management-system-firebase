@@ -71,7 +71,7 @@ export function EventEditor({ user, role, initial, initialHistory, onClose }: {
       {error && <p ref={messageRef} role="alert" className="mb-4">{error}</p>}
       {notice && <p ref={messageRef} role="status" className="mb-4">{notice}</p>}
       {preview && saved && published ? <section className="panel">
-        <p className="font-semibold text-teal-800">Staff preview · version {saved.version}</p>
+        <p className="font-semibold text-brand-800">Staff preview · version {saved.version}</p>
         <EventDetails {...published} />
         <div className="mt-6 flex flex-wrap gap-3">
           <button disabled={busy} onClick={() => setPreview(false)}>Return to editor</button>
@@ -99,7 +99,7 @@ export function EventEditor({ user, role, initial, initialHistory, onClose }: {
       </>}
       {history.length > 0 && <section className="mt-8">
         <h2>Recent activity</h2>
-        <ol className="divide-y divide-stone-200">{history.map(entry => <li key={entry.version} className="py-3">
+        <ol className="divide-y divide-slate-200">{history.map(entry => <li key={entry.version} className="py-3">
           <strong>{actionLabel[entry.operation]}</strong> · Version {entry.version}<br />
           {entry.actor} · {formatEventTime(new Date(entry.at))}
         </li>)}</ol>

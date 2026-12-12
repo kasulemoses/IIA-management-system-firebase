@@ -16,15 +16,15 @@ export default async function InvoicePage({ params }: PageProps<"/invoices/[toke
   const paid = invoice.status === "paid";
 
   return (
-    <article className="rounded-lg border border-stone-300 bg-white p-6 sm:p-10 print:border-0 print:p-0">
+    <article className="card p-6 sm:p-10 print:border-0 print:p-0 print:shadow-none">
       <DocumentHeader issuer={invoice.issuer} title="Invoice" number={invoice.number}
         issued={`Issued ${formatKampalaDate(invoice.issuedAt)}`}
         badge={{ text: invoiceStatusLabels[invoice.status], tone: paid ? "paid" : "due" }} />
       <Party heading="Bill to" party={invoice.billTo} />
       <LinesTable lines={invoice.lines} totalLabel={paid ? "Total paid" : "Total due"} totalUgx={invoice.totalUgx} />
       {paid
-        ? <p className="mt-8 rounded-lg bg-teal-50 p-4 print:bg-transparent print:p-0">This invoice has been paid. Your receipt was sent by email.</p>
-        : <section className="mt-8 rounded-lg bg-stone-100 p-4 print:bg-transparent print:p-0" aria-labelledby="how-to-pay">
+        ? <p className="mt-8 rounded-xl bg-brand-50 p-4 print:bg-transparent print:p-0">This invoice has been paid. Your receipt was sent by email.</p>
+        : <section className="mt-8 rounded-xl bg-slate-100 p-4 print:bg-transparent print:p-0" aria-labelledby="how-to-pay">
           <h2 id="how-to-pay" className="font-semibold">How to pay</h2>
           <p className="mt-1 whitespace-pre-line">{invoice.issuer.paymentInstructions}</p>
           <p className="mt-2">Reference: <strong className="font-mono">{invoice.number}</strong></p>

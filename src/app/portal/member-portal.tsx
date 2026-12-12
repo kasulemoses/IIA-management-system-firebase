@@ -71,7 +71,7 @@ export function MemberPortal({ config }: { config: Config }) {
   }, [config]);
 
   const banner = confirmation && <p role={confirmation.ok ? "status" : "alert"}
-    className={`mb-6 rounded-lg border p-4 font-semibold ${confirmation.ok ? "border-teal-700 bg-white text-teal-900" : "border-orange-300 bg-orange-50 text-orange-900"}`}>
+    className={`mb-6 rounded-xl border p-4 font-semibold ${confirmation.ok ? "border-brand-700 bg-white text-brand-900" : "border-amber-300 bg-amber-50 text-amber-900"}`}>
     {confirmation.text}</p>;
   if (!session) return <>{banner}<p role="status">Opening the member portal…</p></>;
   if (session.user) return <>{banner}<PortalHome user={session.user} onSignOut={() => void signOut(session.auth)} /></>;
@@ -96,22 +96,24 @@ function RequestLink({ notice }: { notice: string }) {
     finally { setBusy(false); }
   }
 
-  return <section className="mx-auto max-w-lg">
-    <h1 className="text-3xl font-semibold tracking-tight">Member portal</h1>
-    {sentTo ? <div role="status" className="mt-6 rounded-lg border border-teal-700 bg-white p-6">
-      <h2 className="text-xl font-semibold text-teal-900">Check your email</h2>
+  return <section className="card mx-auto max-w-md p-6 sm:p-10">
+    <span className="logo-tile" aria-hidden="true">IIA</span>
+    <h1 className="mt-6 text-2xl font-semibold tracking-tight">Member portal</h1>
+    {sentTo ? <div role="status" className="mt-4">
+      <h2 className="text-lg font-semibold text-brand-900">Check your email</h2>
       <p className="mt-2">If <strong className="break-words">{sentTo}</strong> is the address IIA Uganda holds for your membership,
         a sign-in link is on its way. It works once and expires after a short time.</p>
-      <p className="mt-2 text-sm text-stone-600">No email after a few minutes? Check your spam folder, or contact IIA Uganda to confirm the address on your record.</p>
-      <button className="mt-4 rounded border border-teal-900 px-4 py-2 font-semibold text-teal-900" onClick={() => setSentTo("")}>Use a different email</button>
+      <p className="mt-2 text-sm text-slate-600">No email after a few minutes? Check your spam folder, or contact IIA Uganda to confirm the address on your record.</p>
+      <button className="btn mt-6 w-full" onClick={() => setSentTo("")}>Use a different email</button>
     </div> : <>
-      <p className="mt-3">Sign in with the email address IIA Uganda holds for your membership. We will email you a sign-in link; there is no password to remember.</p>
+      <p className="mt-2 text-slate-600">Sign in with the email address IIA Uganda holds for your membership. We will email you a sign-in link; there is no password to remember.</p>
       <form onSubmit={request} className="registration mt-6 grid gap-4">
         <label>Email address<input name="email" type="email" required autoComplete="email" maxLength={254} disabled={busy} /></label>
-        {error && <p role="alert" className="font-semibold text-orange-800">{error}</p>}
-        <div><button className="rounded bg-teal-900 px-5 py-2.5 font-semibold text-white disabled:opacity-60" disabled={busy}>
-          {busy ? "Sending…" : "Email me a sign-in link"}</button></div>
+        {error && <p role="alert" className="font-semibold text-red-700">{error}</p>}
+        <button className="btn btn-primary w-full py-3" disabled={busy}>
+          {busy ? "Sending…" : "Email me a sign-in link"}</button>
       </form>
+      <p className="mt-6 border-t border-slate-200 pt-5 text-center text-sm text-slate-600">IIA Uganda staff? <a className="font-semibold text-brand-800 hover:text-brand-950" href="/staff">Staff sign-in</a></p>
     </>}
   </section>;
 }
@@ -132,13 +134,14 @@ function ConfirmEmail({ auth, link, onFailed }: { auth: Auth; link: string; onFa
     } finally { setBusy(false); }
   }
 
-  return <section className="mx-auto max-w-lg">
-    <h1 className="text-3xl font-semibold tracking-tight">Confirm your email</h1>
-    <p className="mt-3">For your security, enter the email address this sign-in link was sent to.</p>
+  return <section className="card mx-auto max-w-md p-6 sm:p-10">
+    <span className="logo-tile" aria-hidden="true">IIA</span>
+    <h1 className="mt-6 text-2xl font-semibold tracking-tight">Confirm your email</h1>
+    <p className="mt-2 text-slate-600">For your security, enter the email address this sign-in link was sent to.</p>
     <form onSubmit={confirm} className="registration mt-6 grid gap-4">
       <label>Email address<input name="email" type="email" required autoComplete="email" disabled={busy} /></label>
-      {error && <p role="alert" className="font-semibold text-orange-800">{error}</p>}
-      <div><button className="rounded bg-teal-900 px-5 py-2.5 font-semibold text-white disabled:opacity-60" disabled={busy}>Sign in</button></div>
+      {error && <p role="alert" className="font-semibold text-red-700">{error}</p>}
+      <button className="btn btn-primary w-full py-3" disabled={busy}>Sign in</button>
     </form>
   </section>;
 }
@@ -158,15 +161,15 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
     return () => { current = false; };
   }, [user, attempt]);
 
-  const bar = <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-stone-300 pb-4">
-    <span className="break-words">Signed in as {user.email}</span>
-    <button className="rounded border border-teal-900 px-3 py-1.5 text-teal-900" onClick={onSignOut}>Sign out</button>
+  const bar = <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+    <span className="min-w-0 break-words text-sm text-slate-600">Signed in as <span className="font-medium text-slate-900">{user.email}</span></span>
+    <button className="btn btn-sm" onClick={onSignOut}>Sign out</button>
   </div>;
 
   if (error) return <>{bar}<p role="alert">{error} <button className="underline" onClick={() => setAttempt(a => a + 1)}>Try again</button></p></>;
   if (!portal) return <>{bar}<p role="status">Loading your membership…</p></>;
   if (!portal.member) return <>{bar}
-    <h1 className="text-3xl font-semibold tracking-tight">No membership found</h1>
+    <h1 className="text-2xl font-semibold tracking-tight">No membership found</h1>
     <p className="mt-3">We could not find an IIA Uganda membership for <strong className="break-words">{portal.email}</strong>.
       If you are a member, IIA Uganda may hold a different email address for you. Contact IIA Uganda to update it.</p>
   </>;
@@ -177,8 +180,9 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
   const openRequest = request?.state === "awaitingEmail" || request?.state === "pendingReview";
   return <>
     {bar}
-    <h1 className="break-words text-3xl font-semibold tracking-tight">{member.name || "Your membership"}</h1>
-    {saved && <p role="status" className="mt-4 rounded-lg border border-teal-700 bg-white p-4 font-semibold text-teal-900">{saved}</p>}
+    <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">Member portal</p>
+    <h1 className="mt-1 break-words text-3xl font-semibold tracking-tight">{member.name || "Your membership"}</h1>
+    {saved && <p role="status" className="mt-4 rounded-xl border border-brand-700 bg-white p-4 font-semibold text-brand-900">{saved}</p>}
     {request && <RequestBanner key={request.state + request.requestedAt} user={user} request={request} onChanged={changed} />}
 
     <section aria-labelledby="status-heading" className={`portal-status ${state.tone} mt-6`}>
@@ -188,9 +192,9 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
       {member.paidThrough && <p className="mt-2 font-semibold">Paid through {formatKampalaDate(member.paidThrough + "T12:00:00+03:00")}</p>}
     </section>
 
-    <section aria-labelledby="details-heading" className="mt-8 rounded-lg border border-stone-300 bg-white p-6">
-      <h2 id="details-heading" className="text-xl font-semibold">Your details</h2>
-      <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+    <section aria-labelledby="details-heading" className="card mt-8 p-6">
+      <h2 id="details-heading" className="text-lg font-semibold">Your details</h2>
+      <dl className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2">
         {([
           ["IIA Global ID", member.globalId ?? "Awaiting IIA Global registration"],
           ["Category", member.category || "Not recorded"],
@@ -199,17 +203,17 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
           ["Phone", member.phone || "Not recorded"],
           ["Organisation", member.organisation || "Not recorded"],
         ] as const).map(([label, value]) => <div key={label} className="min-w-0">
-          <dt className="text-sm text-stone-600">{label}</dt>
-          <dd className="break-words font-semibold">{value}</dd>
+          <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</dt>
+          <dd className="mt-0.5 break-words font-medium text-slate-900">{value}</dd>
         </div>)}
       </dl>
       <ProfileEditor key={attempt} user={user} member={member} hasOpenRequest={openRequest} onSaved={changed} />
     </section>
 
     <section aria-labelledby="events-heading" className="mt-8">
-      <h2 id="events-heading" className="text-xl font-semibold">Your events</h2>
+      <h2 id="events-heading" className="text-lg font-semibold">Your events</h2>
       {events.length === 0
-        ? <p className="mt-2">You have no event registrations under {member.email}. Registrations made with a different email address do not appear here.</p>
+        ? <p className="card mt-3 p-6 text-slate-600">You have no event registrations under {member.email}. Registrations made with a different email address do not appear here.</p>
         : <ul className="mt-4 grid gap-3">{events.map(e => <MyEvent key={e.slug} user={user} event={e} />)}</ul>}
     </section>
 
@@ -230,18 +234,18 @@ function MyEvent({ user, event }: { user: User; event: Portal["events"][number] 
     finally { setBusy(false); }
   }
 
-  const button = "rounded border border-teal-900 px-3 py-1.5 text-sm font-semibold text-teal-900 disabled:opacity-60";
-  return <li className="rounded-lg border border-stone-300 bg-white p-5" aria-label={event.title}>
-    <p className="break-words font-semibold">{event.title}</p>
-    <p className="text-sm text-stone-700">{formatEventSchedule(new Date(event.startsAt), new Date(event.endsAt))}</p>
+  const button = "btn btn-sm";
+  return <li className="card p-5" aria-label={event.title}>
+    <p className="break-words font-semibold text-slate-900">{event.title}</p>
+    <p className="mt-0.5 text-sm text-slate-600">{formatEventSchedule(new Date(event.startsAt), new Date(event.endsAt))}</p>
     <p className="mt-1 text-sm">{event.ticketName} · {formatUgx(event.amountUgx)} · {paymentLabels[event.paymentStatus]}
       {event.checkedIn && " · Attended"}</p>
-    <div className="mt-3 flex flex-wrap gap-2">
+    <div className="mt-4 flex flex-wrap gap-2">
       <button className={button} disabled={busy} onClick={() => void open("ticket")}>Ticket</button>
       {event.invoiceNumber && <button className={button} disabled={busy} onClick={() => void open("invoice")}>Invoice {event.invoiceNumber}</button>}
       {event.hasReceipt && <button className={button} disabled={busy} onClick={() => void open("receipt")}>Receipt</button>}
     </div>
-    {error && <p role="alert" className="mt-2 font-semibold text-orange-800">{error}</p>}
+    {error && <p role="alert" className="mt-2 font-semibold text-red-700">{error}</p>}
   </li>;
 }
 
@@ -254,7 +258,7 @@ function HistorySections({ history }: { history: Portal["history"] }) {
     {payments.length > 0 && <section aria-labelledby="payments-heading" className="mt-8">
       <h2 id="payments-heading" className="text-xl font-semibold">Payment history</h2>
       <p className="mt-1 text-sm text-slate-600">Payments recorded in IIA Uganda&apos;s finance system before this portal.</p>
-      <ul className="mt-4 divide-y divide-slate-200 rounded-lg border border-slate-300 bg-white" aria-label="Payment history">
+      <ul className="mt-4 card divide-y divide-slate-100" aria-label="Payment history">
         {payments.map(p => <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-3">
           <span className="min-w-0 break-words">
             <span className="font-semibold">{p.purpose}{p.period && <> · {p.period}</>}</span>
@@ -268,7 +272,7 @@ function HistorySections({ history }: { history: Portal["history"] }) {
     {attendance.length > 0 && <section aria-labelledby="past-heading" className="mt-8">
       <h2 id="past-heading" className="text-xl font-semibold">Past events</h2>
       <p className="mt-1 text-sm text-slate-600">Events recorded in the previous events system.</p>
-      <ul className="mt-4 divide-y divide-slate-200 rounded-lg border border-slate-300 bg-white" aria-label="Past events">
+      <ul className="mt-4 card divide-y divide-slate-100" aria-label="Past events">
         {attendance.map(a => <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-3">
           <span className="min-w-0 break-words">
             <span className="font-semibold">{a.eventTitle}</span>

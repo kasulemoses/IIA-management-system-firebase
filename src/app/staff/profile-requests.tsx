@@ -33,13 +33,13 @@ export function ProfileRequests({ user, refresh, onChanged }: { user: User; refr
       ? <p>No profile changes are waiting for review.</p>
       : <ul className="grid gap-3">{overview.pending.map(r =>
         <PendingRequest key={r.memberId} user={user} request={r} canDecide={overview.canDecide} onChanged={onChanged} />)}</ul>)}
-    {overview && overview.awaitingEmail > 0 && <p className="mt-3 text-sm text-stone-600">
+    {overview && overview.awaitingEmail > 0 && <p className="mt-3 text-sm text-slate-600">
       {overview.awaitingEmail} more {overview.awaitingEmail === 1 ? "request is" : "requests are"} waiting for the member to confirm a new email address.</p>}
     {overview && overview.recent.length > 0 && <>
       <h3 className="section-title mt-8">Recently settled</h3>
-      <ul className="divide-y divide-stone-200">{overview.recent.map(r => <li key={r.memberId + r.decidedAt} className="break-words py-2">
+      <ul className="divide-y divide-slate-200">{overview.recent.map(r => <li key={r.memberId + r.decidedAt} className="break-words py-2">
         <span className="tag">{requestStateLabels[r.state]}</span> {r.memberName || r.current.email}
-        <span className="block text-sm text-stone-600">by {r.decidedBy}{r.decidedAt && <> · {formatKampalaDateTime(r.decidedAt)}</>}
+        <span className="block text-sm text-slate-600">by {r.decidedBy}{r.decidedAt && <> · {formatKampalaDateTime(r.decidedAt)}</>}
           {r.reason && <> · {r.reason}</>}</span>
       </li>)}</ul>
     </>}
@@ -76,12 +76,12 @@ function PendingRequest({ user, request, canDecide, onChanged }: {
 
   return <li className="panel" aria-label={`Profile change for ${name}`}>
     <p className="break-words font-semibold">{name}
-      <span className="block text-sm font-normal text-stone-600">{request.globalId ? `Global ID ${request.globalId}` : "No Global ID yet"}
+      <span className="block text-sm font-normal text-slate-600">{request.globalId ? `Global ID ${request.globalId}` : "No Global ID yet"}
         {request.requestedAt && <> · requested {formatKampalaDateTime(request.requestedAt)}</>}</span></p>
     <dl className="member-fields mt-3">{reviewedFields.filter(key => request.changes[key] !== undefined).map(key =>
       <div key={key} className="changed">
         <dt>{profileLabels[key]}<span className="sr-only"> (changed)</span></dt>
-        <dd><span className="line-through text-stone-500">{request.current[key] || "—"}</span> → {request.changes[key]}</dd>
+        <dd><span className="line-through text-slate-500">{request.current[key] || "—"}</span> → {request.changes[key]}</dd>
       </div>)}</dl>
     {request.changes.email && <p className="mt-2 text-sm">The member confirmed the new email from its inbox.</p>}
     {error && <p role="alert" className="mt-3">{error}</p>}

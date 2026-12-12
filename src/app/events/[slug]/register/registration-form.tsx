@@ -39,26 +39,26 @@ export function RegistrationForm({ slug, format, tickets }: { slug: string; form
   }
 
   if (result) return (
-    <section className="mt-8 rounded-lg border border-teal-700 bg-white p-6" aria-labelledby="done-heading">
-      <h2 id="done-heading" className="text-2xl font-semibold text-teal-900">You are registered</h2>
+    <section className="card mt-8 border-t-4 border-t-emerald-600 p-6" aria-labelledby="done-heading">
+      <h2 id="done-heading" className="text-2xl font-semibold text-brand-900">You are registered</h2>
       <p className="mt-3">{result.ticketName} ticket · {formatUgx(result.amountUgx)}</p>
       {result.invoicePath ? <>
         <p className="mt-3">Your place is held. Invoice <strong>{result.invoiceNumber}</strong> has been issued; please quote it when you pay.
           We have also sent the invoice link to your email.</p>
-        <a className="mt-5 inline-block rounded bg-teal-900 px-4 py-2 font-semibold text-white" href={result.invoicePath}>View and print your invoice</a>
+        <a className="btn btn-primary mt-5" href={result.invoicePath}>View and print your invoice</a>
       </> : <p className="mt-3">No payment is needed for this ticket. A confirmation has been sent to your email.</p>}
       <p className="mt-5">Show your ticket&apos;s QR code at the registration desk on the day. The ticket link is in your email too.</p>
-      <a className="mt-3 inline-block rounded border border-teal-900 px-4 py-2 font-semibold text-teal-900" href={result.ticketPath}>View your ticket</a>
+      <a className="btn mt-3" href={result.ticketPath}>View your ticket</a>
     </section>
   );
 
   return (
-    <form onSubmit={submit} className="registration mt-8 grid gap-8">
+    <form onSubmit={submit} className="registration card mt-8 grid gap-8 p-5 sm:p-8">
       <fieldset disabled={busy} className="grid gap-8">
         <fieldset className="grid gap-3">
-          <legend className="mb-2 text-xl font-semibold">Ticket</legend>
+          <legend className="mb-2 text-lg font-semibold">Ticket</legend>
           {tickets.map(t => (
-            <label key={t.id} className="ticket-option cursor-pointer rounded-lg border border-stone-300 bg-white p-4 has-[:checked]:border-teal-700 has-[:checked]:ring-2 has-[:checked]:ring-teal-700/30">
+            <label key={t.id} className="ticket-option cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-brand-300 has-[:checked]:border-brand-700 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-200">
               <input type="radio" name="ticket" required className="mt-1" checked={ticketId === t.id} onChange={() => setTicketId(t.id)} />
               <span className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-4">
                 <span className="break-words"><span className="font-semibold">{t.name}</span>
@@ -75,7 +75,7 @@ export function RegistrationForm({ slug, format, tickets }: { slug: string; form
         </label>}
 
         <fieldset className="grid gap-4">
-          <legend className="mb-2 text-xl font-semibold">Your details</legend>
+          <legend className="mb-2 text-lg font-semibold">Your details</legend>
           <label>Full name<input name="fullName" required maxLength={max.name} autoComplete="name" /></label>
           <label><span>Name on certificate <span className="font-normal text-slate-600">(if different)</span></span>
             <input name="certificateName" maxLength={max.name} /></label>
@@ -103,8 +103,8 @@ export function RegistrationForm({ slug, format, tickets }: { slug: string; form
         <label className="choice items-start"><input type="checkbox" name="consent" required className="mt-1" />
           <span>I confirm these details are correct and agree that IIA Uganda may use them to manage my registration, invoice and certificate.</span></label>
 
-        {error && <p ref={errorRef} role="alert" className="font-semibold text-orange-800">{error}</p>}
-        <div><button className="rounded bg-teal-900 px-5 py-2.5 font-semibold text-white disabled:opacity-60" disabled={busy || !ticket}>
+        {error && <p ref={errorRef} role="alert" className="font-semibold text-red-700">{error}</p>}
+        <div><button className="btn btn-primary px-5 py-2.5" disabled={busy || !ticket}>
           {busy ? "Registering…" : ticket && ticket.priceUgx > 0 ? "Register and get invoice" : "Register"}</button></div>
       </fieldset>
     </form>
