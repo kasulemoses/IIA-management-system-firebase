@@ -15,6 +15,13 @@ export const standing: Record<MemberStatus, { title: string; detail: string; ton
   cancelled: { title: "Cancelled", detail: "This membership has ended. Contact IIA Uganda if you would like to be reinstated.", tone: "stop" },
 };
 
+/** Shown instead of "Active" while an unpaid member is within the grace period after 31 May. */
+export const graceStanding = {
+  title: "Renewal overdue",
+  detail: "Your membership is still active and you keep member prices during the grace period. Renew below to stay a member.",
+  tone: "warning",
+} as const;
+
 /**
  * Builds the sign-in link sent to a member. Firebase generates a one-time
  * code; the link brings the member straight back to the portal, where the
