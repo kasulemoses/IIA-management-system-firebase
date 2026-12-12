@@ -113,7 +113,9 @@ test("Membership reviews, returns, recommends; Management approves after payment
   assert.deepEqual(
     [member.get("source"), member.get("sourceId"), member.get("status"), member.get("email"), member.get("organisation"), member.get("globalId")],
     ["application", localId, "active", applicant.email, "Example Audit Ltd", null]);
-  assert.equal((await mailTo(applicant.email, "application.approved")).length, 1);
+  const welcome = await mailTo(applicant.email, "application.approved");
+  assert.equal(welcome.length, 1);
+  assert.match(welcome[0].get("message.text"), /first annual subscription, which is billed separately/);
   const portal = await memberPortal(applicant.token);
   assert.deepEqual([portal.member?.name, portal.member?.status], [`Grace ${run}`, "active"], "the portal works for the new member straight away");
   const after = await myApplication(applicant.token);

@@ -312,7 +312,7 @@ export async function approveApplication(token: string, id: unknown) {
       text: [
         `Dear ${fields.fullName},`, "",
         `Congratulations: your application has been approved and you are now a member of IIA Uganda. Your IIA Uganda reference is ${localId}.`, "",
-        `Sign in to the member portal at ${siteUrl()}/portal with this email address to see your membership, invoices and receipts.`,
+        `Sign in to the member portal at ${siteUrl()}/portal with this email address to see your membership, invoices and receipts, and to pay your first annual subscription, which is billed separately from the joining fee.`,
         "We will register you with IIA Global, which issues your IIA membership number, and let you know it.", "",
         "IIA Uganda",
       ].join("\n"),

@@ -50,6 +50,7 @@ function Submitted({ application }: { application: Application }) {
       <p className="mt-3">Congratulations, {application.fields.fullName}. Your application has been approved.</p>
       {application.localId && <p className="mt-3">Your IIA Uganda reference is <strong>{application.localId}</strong>.</p>}
       <p className="mt-3">We will register you with IIA Global, which issues your IIA membership number, and email it to you.</p>
+      <p className="mt-3">Your first annual subscription is billed separately from the joining fee. Pay it from the member portal.</p>
       <a className="btn btn-primary mt-6" href="/portal">Go to the member portal</a>
     </section>;
   }

@@ -213,7 +213,7 @@ Phase 4 is planned in two slices:
   - **Assumed:** declining cancels an unpaid joining-fee invoice. If the fee was already paid, Finance officers are emailed to arrange the refund and the applicant is told.
   - **Assumed:** the checklist covers identity, photo, academic certificate, experience, reference and the disciplinary declaration. Membership can ask for changes.
   - **Assumed:** new members get an internal IIA Uganda reference `IIAU-YYYY-NNNNN` per calendar year, never called a membership number (§3: IIA Global issues those). Their IIA Global ID is empty until Global registers them, and the CIA candidate ID an applicant gives is passed to Global rather than used as a member ID.
-  - **Assumed:** a new member is `active` with no paid-through date. The first annual subscription (UGX 450,000) and its effect on paid-through dates come with renewals in Phase 5.
+  - **Assumed:** a new member is `active` with no paid-through date until they pay the first annual subscription (UGX 450,000), which is billed separately from the joining fee (confirmed in Phase 5).
   - **Assumed:** the IIA Global file holds the IIA Uganda reference, title, name, email, phone, date of birth, gender, nationality, employer, job title, category, highest qualification, professional qualifications, any existing Global or CIA ID, and approval date. Adjust the columns once IIA Global's template is available.
   - **Not yet built:** a screen to record each new member's Global ID once IIA Global replies, and a reminder email when an application passes 7 days (today it is flagged in the queue).
 
@@ -230,5 +230,6 @@ Phase 5 is planned in four slices:
   - **Assumed:** renewing pays for the current membership year only; missed years are not billed.
   - **Assumed:** renewal for the coming year opens on 1 April.
   - **Assumed:** suspended and cancelled members cannot renew online; the Membership office reinstates them.
-  - **Assumed:** new members approved online, and imported members without a paid-through date, pay the current year's subscription. Whether the joining fee includes the first year is **Open**.
+  - **Confirmed:** the joining fee does not include the first year. New members approved online pay the current year's subscription separately, from the portal.
+  - **Assumed:** imported members without a paid-through date also pay the current year's subscription.
   - **Open:** pro-rating for mid-year joiners, the grace period and what happens after it (slice 2).
