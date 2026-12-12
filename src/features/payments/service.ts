@@ -11,6 +11,7 @@ import { kampalaToday } from "../../lib/format/dates.ts";
 import { activeRoles, permissionsOf, requirePermission, type Actor, type Permission } from "../access/model.ts";
 import { readStaffRecord } from "../access/store.ts";
 import { formatUgx } from "../events/event-time.ts";
+import { incomeCategory } from "../dashboard/model.ts";
 import { issuer, type InvoiceLine, type InvoiceStatus, type Issuer } from "../invoices/model.ts";
 import { kampalaYear } from "../registrations/model.ts";
 import {
@@ -217,6 +218,7 @@ export async function approvePayment(token: string, paymentId: string) {
     const sequence = Number(counter.get("next") ?? 1);
     const receiptNumber = formatReceiptNumber(year, sequence);
     const receiptToken = randomBytes(24).toString("base64url");
+    const category = incomeCategory(source);
     const billTo = invoice.get("billTo") as { name: string; organisation: string | null; email: string };
     tx.set(counterRef, { next: sequence + 1, updatedAt: FieldValue.serverTimestamp() });
     tx.create(db.doc(`receipts/${receiptNumber}`), {
@@ -224,9 +226,18 @@ export async function approvePayment(token: string, paymentId: string) {
       receivedFrom: billTo, memberNumber: registration?.get("attendee.memberNumber") ?? null,
       lines: invoice.get("lines"), amountUgx: Number(payment.get("amountUgx")),
       method: payment.get("method"), reference: payment.get("reference"), paidOn: payment.get("paidOn"),
-      recordedBy: payment.get("recordedBy"), confirmedBy: ctx.actor,
+      recordedBy: payment.get("recordedBy"), confirmedBy: ctx.actor, category,
     });
     tx.create(db.doc(`receiptAccess/${sha256(receiptToken)}`), { receiptNumber });
+    // Daily income totals for the staff overview, counted on the day Finance confirms the payment.
+    const amountUgx = Number(payment.get("amountUgx"));
+    const day = kampalaToday(now);
+    tx.set(db.doc(`incomeDays/${day}`), {
+      date: day, totalUgx: FieldValue.increment(amountUgx), count: FieldValue.increment(1),
+      byCategory: { [category]: FieldValue.increment(amountUgx) },
+      byMethod: { [payment.get("method")]: FieldValue.increment(amountUgx) },
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
     tx.update(paymentRef, { status: "approved", decidedBy: ctx.actor, decidedAt: FieldValue.serverTimestamp(), receiptNumber });
     tx.update(invoiceRef, { status: "paid", paidAt: FieldValue.serverTimestamp(), paymentId: payment.id, receiptNumber });
     if (registration?.exists) tx.update(registrationRef!, { "payment.status": "paid", receiptNumber });

@@ -87,6 +87,7 @@ test("members edit their details; the Membership officer approves a new name and
   staff.on("pageerror", e => errors.push(e.message));
   staff.setDefaultTimeout(12000);
   await signInAs(staff, base, officer, password);
+  await staff.getByRole("button", { name: "Members", exact: true }).click();
   await staff.getByRole("heading", { name: "Members", exact: true }).waitFor();
   const panel = staff.getByRole("region", { name: /Profile change requests/ });
   const item = panel.getByRole("listitem", { name: "Profile change for Catherine Nalwoga" });

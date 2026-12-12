@@ -97,6 +97,7 @@ test("desktop and mobile staff journeys against the running Next.js app and Fire
 
   await staff.getByRole("button", { name: "Sign out" }).click();
   await signIn(staff, publisher);
+  await staff.getByRole("button", { name: "Events", exact: true }).click();
   await staff.getByRole("button", { name: title }).click();
   await staff.getByRole("button", { name: "Preview saved version" }).click();
   await verifyWidth(staff);

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { User } from "firebase/auth";
 import { staffRoles, type Permission } from "@/features/access/model";
+import { dashboardSections } from "@/features/dashboard/model";
 import { formatKampalaDate } from "@/lib/format/dates";
 import { getMyAccess } from "./access-actions";
 import { EventsWorkspace } from "./workspace";
@@ -12,11 +13,16 @@ import { ActivityWorkspace } from "./activity-workspace";
 import { RegistrationsWorkspace } from "./registrations-workspace";
 import { PaymentsWorkspace } from "./payments-workspace";
 import { CheckInWorkspace } from "./check-in-workspace";
+import { OverviewWorkspace } from "./overview-workspace";
 
 type Access = Extract<Awaited<ReturnType<typeof getMyAccess>>, { ok: true }>["value"];
 
+/** Anyone who can see at least one overview section gets the Overview first. */
+const overviewPermissions = [...new Set(Object.values(dashboardSections).flat())] as Permission[];
+
 /** Each workspace appears when the person holds any one of its permissions. */
 const workspaces = [
+  { id: "overview", label: "Overview", anyOf: overviewPermissions },
   { id: "events", label: "Events", anyOf: ["events.draft"] },
   { id: "registrations", label: "Registrations", anyOf: ["registrations.read"] },
   { id: "payments", label: "Payments", anyOf: ["payments.record", "payments.approve"] },
@@ -56,6 +62,8 @@ export function StaffAreas({ user }: { user: User }) {
     {available.length > 1 && <nav aria-label="Staff workspaces" className="workspace-tabs mb-8 print:hidden">
       {available.map(w => <button key={w.id} aria-pressed={current.id === w.id} onClick={() => setActive(w.id)}>{w.label}</button>)}
     </nav>}
+    {current.id === "overview" && <OverviewWorkspace user={user}
+      open={to => available.some(w => w.id === to) ? () => { setActive(to); window.scrollTo({ top: 0 }); } : null} />}
     {current.id === "events" && <EventsWorkspace user={user} />}
     {current.id === "registrations" && <RegistrationsWorkspace user={user} />}
     {current.id === "payments" && <PaymentsWorkspace user={user} />}

@@ -143,6 +143,21 @@ Hired check-in companies and volunteers (§1, 6–10 per event) should be given 
 
 Registrations made before tickets existed have no ticket link or search keys. There are no such registrations in production yet.
 
+## Staff overview
+
+Staff open on **Overview** (questionnaire §11). Each section appears only for roles allowed to see it, and figures are read when the page opens (**Refresh** reloads them).
+
+| Section | Shown to (permission) | What it shows |
+| --- | --- | --- |
+| Membership | Membership officer, Management (`members.manage`, `members.approve`) | Members by status; active members whose paid-through date falls within 60 days; import rows to review and profile changes (Membership), corrections awaiting approval (Management) |
+| Payments and income | Finance, Management (`payments.*`, `finance.read`) | Payments awaiting approval and how many are flagged. With `finance.read`: income confirmed today, this month and this calendar year, and this year by category and payment method |
+| Upcoming events | Registrations readers (`registrations.read`) | The next 8 published events with registrations and places left |
+| Recent activity | Administrators, Management (`activity.read`) | The latest 8 activity log entries |
+
+Check-in staff and website editors have no overview and open on their own workspace. Each section has a button into the workspace where the work is done.
+
+Income is counted when Management approves a payment: the approval adds the amount to `incomeDays/{YYYY-MM-DD}` (Kampala date) by category and method in the same transaction as the receipt, so the overview reads at most one document per day of the year. Receipts now record their income `category`. Imported ERP history is not counted as income.
+
 ## Event reports
 
 In the staff **Registrations** workspace, each event has a **Report** view and an attendee list download. Anyone with `registrations.read` can open them: events officers, finance and management. The report is worked out from the registrations when it is opened, so it is always current:
@@ -197,7 +212,7 @@ The integration suite signs in disposable users on the real local Auth and Fires
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3110. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates and history imports with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3111. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports and the staff overview with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
 
 ```sh
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:browser"

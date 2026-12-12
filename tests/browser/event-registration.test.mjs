@@ -105,6 +105,7 @@ test("a visitor registers, gets an invoice, and finance sees the registration", 
   await staff.getByRole("button", { name: "Sign out" }).click();
 
   await signInAs(staff, base, finance, password);
+  await staff.getByRole("button", { name: "Registrations", exact: true }).click();
   await staff.getByRole("heading", { name: "Registrations" }).waitFor();
   await staff.getByRole("button", { name: title }).click();
   await staff.getByText("1 of 50 places taken").waitFor();

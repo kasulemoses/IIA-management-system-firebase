@@ -40,6 +40,7 @@ test("Membership imports a register file, reviews problem rows, and Management a
 
   // Membership officer on a desktop: preview, import, correct one row, leave one out.
   await signInAs(page, base, officer, password);
+  await page.getByRole("button", { name: "Members", exact: true }).click();
   await page.getByRole("heading", { name: "Members", exact: true }).waitFor();
   await page.getByText("No rows are waiting for review.").waitFor();
   await page.getByLabel("Member CSV").setInputFiles({ name: "members.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });

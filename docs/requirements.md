@@ -170,7 +170,19 @@ Phase 2 is planned in four slices:
   - Name and email go to the Membership officer, a new email being confirmed from its inbox first.
   - Each applied change is kept in a history, staff decisions are in the activity log, and the member is emailed the outcome.
   - **Assumed:** the requester and the Membership officer count as the two people for these corrections (§1), so no further approval is needed.
-- Slice 4 (this change): history from the old systems (§7). Finance imports EMiCros ERP payment history and Membership imports Hostalite past event attendance, each with a preview, problem rows listed, and safe re-imports. Members see their payment history and past events in the portal. This completes Phase 2.
+- Slice 4 (PR #11): history from the old systems (§7). Finance imports EMiCros ERP payment history and Membership imports Hostalite past event attendance, each with a preview, problem rows listed, and safe re-imports. Members see their payment history and past events in the portal. This completes Phase 2.
   - **Assumed:** imported history is a record only. It does not mark current invoices paid, change membership status or paid-through dates, or award CPD (CPD records belong to Phase 6).
   - **Assumed:** a Global ID links a row to a member before an email does.
   - **Open:** the exact export layouts from EMiCros ERP and Hostalite. The importers expect the columns listed in the README; a sample export from each would confirm the mapping.
+
+### Phase 3 progress
+
+Phase 3 is planned in two slices:
+1. Staff overview: membership, finance and event dashboards (§11).
+2. Reports with Excel and PDF exports (§11.1): member list, members by category and employer, new members, expiring memberships, payments by type, period and method, and event registrations, attendance and revenue.
+
+- Slice 1 (this change): the staff overview, the first screen staff see. It covers members by status, memberships expiring within 60 days, waiting review and approval work, payments awaiting approval, income today, this month and this year by category and method, upcoming events with places left, and recent activity. Each section is limited by role (§11.3).
+  - **Assumed:** income counts a payment on the day it is approved, and "year" is the calendar year. Finance may prefer the date money was received, or the June–May membership year.
+  - **Assumed:** income categories are fixed in code (only event registrations exist today). §11 asks for categories Finance can edit; that follows with membership fees in Phase 5.
+  - **Assumed:** "expiring soon" means active members whose paid-through date is within 60 days.
+  - **Still to come:** applications awaiting review and returned for correction (Phase 4).

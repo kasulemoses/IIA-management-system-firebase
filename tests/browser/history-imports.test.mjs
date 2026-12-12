@@ -63,6 +63,7 @@ test("Finance and Membership import old-system history, and the member sees it i
   // Membership, phone: Hostalite attendance, including a malformed file.
   await page.setViewportSize({ width: 390, height: 844 });
   await signInAs(page, base, officer, password);
+  await page.getByRole("button", { name: "Members", exact: true }).click();
   await page.getByRole("heading", { name: "Members", exact: true }).waitFor();
   const past = page.getByRole("region", { name: "Import Hostalite past event attendance" });
   await past.getByLabel("Past attendance CSV").setInputFiles({ name: "bad.csv", mimeType: "text/csv", buffer: Buffer.from("name,date\nA,B") });
