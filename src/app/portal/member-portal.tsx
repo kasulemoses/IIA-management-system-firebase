@@ -11,7 +11,8 @@ import { memberStatuses } from "@/features/members/model";
 import { standing, type PortalDocument } from "@/features/portal/model";
 import { paymentLabels } from "@/features/registrations/model";
 import { formatKampalaDate } from "@/lib/format/dates";
-import { getMyPortal, openDocument, sendSignInLink } from "./actions";
+import { confirmNewEmail, getMyPortal, openDocument, sendSignInLink } from "./actions";
+import { ProfileEditor, RequestBanner } from "./profile-editor";
 
 interface Config { projectId: string; apiKey: string; emulator?: string }
 type Portal = Extract<Awaited<ReturnType<typeof getMyPortal>>, { ok: true }>["value"];
@@ -40,11 +41,22 @@ export function MemberPortal({ config }: { config: Config }) {
   // `link` is a sign-in link opened on a device that does not know which address it was sent to.
   const [session, setSession] = useState<{ auth: Auth; user: User | null; link: string | null }>();
   const [notice, setNotice] = useState("");
+  const [confirmation, setConfirmation] = useState<{ ok: boolean; text: string }>();
 
   useEffect(() => {
     const auth = memberAuth(config);
     const href = window.location.href;
     let link: string | null = null;
+    const confirmToken = new URL(href).searchParams.get("confirmEmail");
+    if (confirmToken) {
+      // The confirmation code is single-use; keep it out of the address bar and history.
+      window.history.replaceState(null, "", "/portal");
+      void confirmNewEmail(confirmToken)
+        .then(r => setConfirmation(r.ok
+          ? { ok: true, text: `${r.value.email} is confirmed. The Membership officer will review the change and email you the outcome.` }
+          : { ok: false, text: r.message }))
+        .catch(() => setConfirmation({ ok: false, text: "Could not confirm the new email. Open the link again." }));
+    }
     if (isSignInWithEmailLink(auth, href)) {
       // Remove the one-time code from the address bar and history straight away.
       window.history.replaceState(null, "", "/portal");
@@ -58,11 +70,14 @@ export function MemberPortal({ config }: { config: Config }) {
     return onAuthStateChanged(auth, user => setSession(prev => ({ auth, user, link: user ? null : prev?.link ?? link })));
   }, [config]);
 
-  if (!session) return <p role="status">Opening the member portal…</p>;
-  if (session.user) return <PortalHome user={session.user} onSignOut={() => void signOut(session.auth)} />;
-  if (session.link) return <ConfirmEmail auth={session.auth} link={session.link}
-    onFailed={message => { setSession({ ...session, link: null }); setNotice(message); }} />;
-  return <RequestLink key={notice} notice={notice} />;
+  const banner = confirmation && <p role={confirmation.ok ? "status" : "alert"}
+    className={`mb-6 rounded-lg border p-4 font-semibold ${confirmation.ok ? "border-teal-700 bg-white text-teal-900" : "border-orange-300 bg-orange-50 text-orange-900"}`}>
+    {confirmation.text}</p>;
+  if (!session) return <>{banner}<p role="status">Opening the member portal…</p></>;
+  if (session.user) return <>{banner}<PortalHome user={session.user} onSignOut={() => void signOut(session.auth)} /></>;
+  if (session.link) return <>{banner}<ConfirmEmail auth={session.auth} link={session.link}
+    onFailed={message => { setSession({ ...session, link: null }); setNotice(message); }} /></>;
+  return <>{banner}<RequestLink key={notice} notice={notice} /></>;
 }
 
 function RequestLink({ notice }: { notice: string }) {
@@ -132,6 +147,7 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
   const [portal, setPortal] = useState<Portal>();
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [saved, setSaved] = useState("");
 
   useEffect(() => {
     let current = true;
@@ -155,11 +171,15 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
       If you are a member, IIA Uganda may hold a different email address for you. Contact IIA Uganda to update it.</p>
   </>;
 
-  const { member, events } = portal;
+  const { member, events, request } = portal;
   const state = standing[member.status];
+  const changed = (message: string) => { setSaved(message); setAttempt(a => a + 1); };
+  const openRequest = request?.state === "awaitingEmail" || request?.state === "pendingReview";
   return <>
     {bar}
     <h1 className="break-words text-3xl font-semibold tracking-tight">{member.name || "Your membership"}</h1>
+    {saved && <p role="status" className="mt-4 rounded-lg border border-teal-700 bg-white p-4 font-semibold text-teal-900">{saved}</p>}
+    {request && <RequestBanner key={request.state + request.requestedAt} user={user} request={request} onChanged={changed} />}
 
     <section aria-labelledby="status-heading" className={`portal-status ${state.tone} mt-6`}>
       <h2 id="status-heading" className="text-sm font-semibold uppercase tracking-wide">Membership status</h2>
@@ -183,7 +203,7 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
           <dd className="break-words font-semibold">{value}</dd>
         </div>)}
       </dl>
-      <p className="mt-4 text-sm text-stone-600">Something wrong? Contact IIA Uganda to correct it. Updating your own details here is coming soon.</p>
+      <ProfileEditor key={attempt} user={user} member={member} hasOpenRequest={openRequest} onSaved={changed} />
     </section>
 
     <section aria-labelledby="events-heading" className="mt-8">
