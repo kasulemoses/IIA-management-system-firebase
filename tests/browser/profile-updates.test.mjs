@@ -100,8 +100,9 @@ test("members edit their details; the Membership officer approves a new name and
   await staff.screenshot({ path: "test-results/profile-officer-mobile.png", fullPage: true });
   await item.getByRole("button", { name: "Approve change" }).click();
   await staff.getByRole("status").filter({ hasText: "Catherine Nalwoga Kato's record has been updated." }).waitFor();
-  await panel.getByText("No profile changes are waiting for review.").waitFor();
-  await panel.getByText("Approved").first().waitFor();
+  // Other suites may leave requests of their own, so check only this member's.
+  await item.waitFor({ state: "detached" });
+  await panel.getByRole("listitem").filter({ hasText: "Catherine Nalwoga" }).filter({ hasText: "Approved" }).waitFor();
 
   // Phone: the member signs in with the new email and sees the new name.
   const member = await phone.newPage();
