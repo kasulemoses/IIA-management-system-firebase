@@ -14,7 +14,7 @@ import { linkConflicts, readPlacements, writeMember } from "../members/register.
 import { kampalaYear } from "../registrations/model.ts";
 import { toCsv } from "../reports/model.ts";
 import {
-  applicationCategories, daysWaiting, documentKinds, emptyFields, formatMembershipNumber, globalExportColumns, isDocumentKind,
+  applicationCategories, daysWaiting, documentKinds, emptyFields, formatLocalId, globalExportColumns, isDocumentKind,
   readChecks, readNote, turnaroundDays, uncheckedItems,
   type ApplicationFields, type ApplicationState, type DocumentKind,
 } from "./model.ts";
@@ -80,7 +80,7 @@ function summary(doc: DocumentSnapshot, now: Date) {
     daysWaiting: waiting, overdue: (state === "submitted" || state === "recommended") && waiting > turnaroundDays,
     paid: doc.get("payment.status") === "paid", invoiceNumber: (doc.get("invoiceNumber") as string | undefined) ?? null,
     recommendedBy: who(doc.get("recommendedBy")), decidedBy: who(doc.get("decidedBy")), decidedAt: iso(doc.get("decidedAt")),
-    reason: (doc.get("decisionReason") as string | undefined) ?? null, memberNumber: (doc.get("memberNumber") as string | undefined) ?? null,
+    reason: (doc.get("decisionReason") as string | undefined) ?? null, localId: (doc.get("localId") as string | undefined) ?? null,
   };
 }
 export type ApplicationSummary = ReturnType<typeof summary>;
@@ -271,7 +271,7 @@ function requireSecondPerson(ctx: StaffContext, doc: DocumentSnapshot) {
 
 /**
  * Management approves a recommended application once the joining fee is
- * paid. The applicant joins the register with a new membership number and
+ * paid. The applicant joins the register with an IIA Uganda reference and
  * their sign-in email, so the member portal works for them straight away.
  */
 export async function approveApplication(token: string, id: unknown) {
@@ -286,9 +286,9 @@ export async function approveApplication(token: string, id: unknown) {
     const counterRef = ctx.db.doc(`counters/members-${year}`);
     const counter = await tx.get(counterRef);
     const sequence = Number(counter.get("next") ?? 1);
-    const memberNumber = formatMembershipNumber(year, sequence);
+    const localId = formatLocalId(year, sequence);
     const record: MemberRecord = {
-      source: "application", sourceId: memberNumber, globalId: null, name: fields.fullName, status: "active", email,
+      source: "application", sourceId: localId, globalId: null, name: fields.fullName, status: "active", email,
       phone: fields.phone, organisation: fields.employer, category: categoryLabel(fields), paidThrough: null,
     };
     const [placement] = await readPlacements(ctx.db, [record], refs => tx.getAll(...refs));
@@ -299,25 +299,25 @@ export async function approveApplication(token: string, id: unknown) {
     writeMember(tx, ctx.db, placement, [], { applicationId: doc.id });
     tx.set(counterRef, { next: sequence + 1, updatedAt: FieldValue.serverTimestamp() });
     tx.update(doc.ref, {
-      state: "approved" satisfies ApplicationState, memberId: placement.key, memberNumber,
+      state: "approved" satisfies ApplicationState, memberId: placement.key, localId,
       decidedBy: ctx.actor, decidedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
       history: FieldValue.arrayUnion(historyEntry("approved", ctx.actor)),
     });
     recordActivity(tx, ctx.db, ctx.actor, {
       area: "applications", action: "application.approve", target: doc.id,
-      summary: `Approved ${fields.fullName} as member ${memberNumber} (recommended by ${who(doc.get("recommendedBy"))})`,
+      summary: `Approved ${fields.fullName} as member ${localId} (recommended by ${who(doc.get("recommendedBy"))})`,
     });
     queueMail(tx, ctx.db, {
       to: email, category: "application.approved", subject: "Welcome to IIA Uganda",
       text: [
         `Dear ${fields.fullName},`, "",
-        `Congratulations: your application has been approved and you are now a member of IIA Uganda. Your membership number is ${memberNumber}.`, "",
+        `Congratulations: your application has been approved and you are now a member of IIA Uganda. Your IIA Uganda reference is ${localId}.`, "",
         `Sign in to the member portal at ${siteUrl()}/portal with this email address to see your membership, invoices and receipts.`,
-        "We will register you with IIA Global and let you know your Global member ID.", "",
+        "We will register you with IIA Global, which issues your IIA membership number, and let you know it.", "",
         "IIA Uganda",
       ].join("\n"),
     });
-    return { memberNumber, memberId: placement.key };
+    return { localId, memberId: placement.key };
   });
 }
 
@@ -381,7 +381,7 @@ export async function globalExportCsv(token: string, includeSent: boolean) {
   const approved = await ctx.db.collection("applications").where("state", "==", "approved").limit(maxExport).get();
   const chosen = approved.docs
     .filter(doc => includeSent || !doc.get("globalExportedAt"))
-    .sort((a, b) => String(a.get("memberNumber")).localeCompare(String(b.get("memberNumber"))));
+    .sort((a, b) => String(a.get("localId")).localeCompare(String(b.get("localId"))));
   if (!chosen.length) {
     throw new WorkflowError(includeSent ? "No applications have been approved yet." : "Every approved member has already been sent to IIA Global.");
   }
@@ -389,7 +389,7 @@ export async function globalExportCsv(token: string, includeSent: boolean) {
     const f = fieldsOf(doc);
     const decided = dateOf(doc.get("decidedAt"));
     return [
-      doc.get("memberNumber"), f.title, f.fullName, doc.get("email"), f.phone, f.dateOfBirth, f.gender, f.nationality,
+      doc.get("localId"), f.title, f.fullName, doc.get("email"), f.phone, f.dateOfBirth, f.gender, f.nationality,
       f.employer, f.jobTitle, categoryLabel(f), `${f.qualification}, ${f.institution} (${f.graduationYear})`,
       f.professionalQualifications, f.globalId, decided ? kampalaToday(decided) : "",
     ];

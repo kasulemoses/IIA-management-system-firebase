@@ -84,7 +84,7 @@ export interface ApplicationView {
   returnNote: string | null;
   /** Why the application was not approved. */
   rejectionReason: string | null;
-  memberNumber: string | null;
+  localId: string | null;
 }
 
 /** The applicant's own application, or a fresh draft if they have not started. */
@@ -107,7 +107,7 @@ export async function myApplication(token: string): Promise<ApplicationView> {
     } : null,
     returnNote: doc.get("state") === "returned" ? doc.get("returnNote") ?? null : null,
     rejectionReason: doc.get("state") === "rejected" ? doc.get("decisionReason") ?? null : null,
-    memberNumber: doc.get("memberNumber") ?? null,
+    localId: doc.get("localId") ?? null,
   };
 }
 

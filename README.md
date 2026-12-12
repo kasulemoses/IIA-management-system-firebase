@@ -172,7 +172,7 @@ Submitted applications appear in the staff **Applications** workspace (Membershi
 | Return to applicant | Membership officer | The applicant is emailed the message and can edit and resubmit at `/apply`. The invoice stays the same |
 | Recommend | Membership officer | Needs every check ticked. Management is emailed |
 | Send back | Management (`members.approve`) | Returns a recommendation to the Membership office with a reason |
-| Approve | Management, not the recommender | Needs the joining fee paid. Creates the member (`source: application`, number `IIAU-YYYY-NNNNN`, status active) with the applicant's email, and sends a welcome email |
+| Approve | Management, not the recommender | Needs the joining fee paid. Creates the member (`source: application`, IIA Uganda reference `IIAU-YYYY-NNNNN` as its source ID, status active; IIA Global issues the membership number later) with the applicant's email, and sends a welcome email |
 | Do not approve | Management | The applicant is emailed the reason. An unpaid invoice is cancelled; a paid one stays paid and Finance officers are emailed to refund it |
 
 Each step runs in one transaction with its activity log entry and emails, and is added to the application's history. Reviewers open documents through `POST /staff/application-document`, which needs their sign-in token and returns the file's bytes; there is never a public link. **Download for IIA Global (CSV)** lists approved members not yet sent and marks them sent; tick "Include members sent before" to download everyone again without marking anything.

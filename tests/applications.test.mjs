@@ -66,7 +66,7 @@ test("the joining fee comes from configuration, and applications stay closed wit
 });
 
 test("review rules: who may edit, the checklist, notes, waiting time and membership numbers", async () => {
-  const { applicantCanEdit, readChecks, uncheckedItems, readNote, daysWaiting, formatMembershipNumber, reviewChecks } =
+  const { applicantCanEdit, readChecks, uncheckedItems, readNote, daysWaiting, formatLocalId, reviewChecks } =
     await import("../src/features/applications/model.ts");
   assert.deepEqual(["draft", undefined, "returned", "submitted", "recommended", "approved", "rejected"].map(applicantCanEdit),
     [true, true, true, false, false, false, false]);
@@ -82,6 +82,6 @@ test("review rules: who may edit, the checklist, notes, waiting time and members
   assert.equal(daysWaiting(submitted, new Date("2027-03-08T08:59:00+03:00")), 6);
   assert.equal(daysWaiting(submitted, new Date("2027-03-08T09:00:00+03:00")), 7);
   assert.equal(daysWaiting(submitted, new Date("2027-02-28T09:00:00+03:00")), 0);
-  assert.equal(formatMembershipNumber(2027, 42), "IIAU-2027-00042");
-  assert.throws(() => formatMembershipNumber(2027, 100000), /out of range/);
+  assert.equal(formatLocalId(2027, 42), "IIAU-2027-00042");
+  assert.throws(() => formatLocalId(2027, 100000), /out of range/);
 });

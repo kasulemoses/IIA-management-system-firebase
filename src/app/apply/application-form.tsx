@@ -48,8 +48,8 @@ function Submitted({ application }: { application: Application }) {
       <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">Membership application</p>
       <h1 id="outcome-heading" className="mt-1 text-2xl font-semibold tracking-tight">Welcome to IIA Uganda</h1>
       <p className="mt-3">Congratulations, {application.fields.fullName}. Your application has been approved.</p>
-      {application.memberNumber && <p className="mt-3">Your membership number is <strong>{application.memberNumber}</strong>.</p>}
-      <p className="mt-3">We will register you with IIA Global and email you your Global member ID.</p>
+      {application.localId && <p className="mt-3">Your IIA Uganda reference is <strong>{application.localId}</strong>.</p>}
+      <p className="mt-3">We will register you with IIA Global, which issues your IIA membership number, and email it to you.</p>
       <a className="btn btn-primary mt-6" href="/portal">Go to the member portal</a>
     </section>;
   }

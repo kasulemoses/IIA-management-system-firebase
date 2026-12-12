@@ -107,23 +107,23 @@ test("Membership reviews, returns, recommends; Management approves after payment
     invoiceNumber: applicant.invoiceNumber, method: "mtn", reference: "AR-" + run, amountUgx: 500000, paidOn: today, notes: "",
   });
   await approvePayment(manager.token, payment.id);
-  const { memberNumber, memberId } = await approveApplication(manager.token, applicant.id);
-  assert.match(memberNumber, /^IIAU-\d{4}-\d{5}$/);
+  const { localId, memberId } = await approveApplication(manager.token, applicant.id);
+  assert.match(localId, /^IIAU-\d{4}-\d{5}$/);
   const member = await db.doc(`members/${memberId}`).get();
   assert.deepEqual(
     [member.get("source"), member.get("sourceId"), member.get("status"), member.get("email"), member.get("organisation"), member.get("globalId")],
-    ["application", memberNumber, "active", applicant.email, "Example Audit Ltd", null]);
+    ["application", localId, "active", applicant.email, "Example Audit Ltd", null]);
   assert.equal((await mailTo(applicant.email, "application.approved")).length, 1);
   const portal = await memberPortal(applicant.token);
   assert.deepEqual([portal.member?.name, portal.member?.status], [`Grace ${run}`, "active"], "the portal works for the new member straight away");
   const after = await myApplication(applicant.token);
-  assert.deepEqual([after.state, after.memberNumber], ["approved", memberNumber]);
+  assert.deepEqual([after.state, after.localId], ["approved", localId]);
   await assert.rejects(approveApplication(manager.token, applicant.id), /moved on/);
 
   const history = (await applicationDetail(manager.token, applicant.id)).history.map(h => h.action).reverse();
   assert.deepEqual(history, ["submitted", "returned", "resubmitted", "recommended", "sentBack", "recommended", "approved"]);
   const decided = await listApplications(manager.token, "decided");
-  assert.ok(decided.items.some(a => a.id === applicant.id && a.memberNumber === memberNumber));
+  assert.ok(decided.items.some(a => a.id === applicant.id && a.localId === localId));
 
   // Someone holding both roles still cannot decide what they recommended.
   const second = await submittedApplicant("Henry");
@@ -163,12 +163,12 @@ test("Membership reviews, returns, recommends; Management approves after payment
 
   // The IIA Global file lists newly approved members once, then on request again.
   const first = await globalExportCsv(officer.token, false);
-  assert.ok(first.csv.replace(/^\uFEFF/, "").startsWith("membership_number,title,full_name,email"), "Excel-ready CSV with the agreed columns");
-  assert.ok(first.csv.includes(memberNumber));
+  assert.ok(first.csv.replace(/^\uFEFF/, "").startsWith("iia_uganda_reference,title,full_name,email"), "Excel-ready CSV with the agreed columns");
+  assert.ok(first.csv.includes(localId));
   assert.ok(!first.csv.includes(`Henry ${run}`), "declined applicants are not sent");
   // Other suites may approve members meanwhile, so a second run either has nothing to send or leaves this member out.
   const repeat = await globalExportCsv(officer.token, false).catch(error => error);
-  assert.ok(repeat instanceof Error ? /already been sent/.test(repeat.message) : !repeat.csv.includes(memberNumber));
-  assert.ok((await globalExportCsv(manager.token, true)).csv.includes(memberNumber));
+  assert.ok(repeat instanceof Error ? /already been sent/.test(repeat.message) : !repeat.csv.includes(localId));
+  assert.ok((await globalExportCsv(manager.token, true)).csv.includes(localId));
   await assert.rejects(globalExportCsv(outsider.token, false), /cannot review/);
 });

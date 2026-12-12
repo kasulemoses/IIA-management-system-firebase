@@ -277,17 +277,18 @@ export function readNote(value: unknown, label: string, optional = false): strin
 }
 
 /**
- * Membership numbers for members who joined online, per Kampala calendar year,
- * for example IIAU-2027-00042. The IIA Global ID is added once Global registers them.
+ * IIA Uganda's own reference for a member who joined online, per Kampala
+ * calendar year, for example IIAU-2027-00042. It is not a membership number:
+ * those are issued by IIA Global (§3) and linked once Global registers the member.
  */
-export function formatMembershipNumber(year: number, sequence: number): string {
-  if (!Number.isInteger(sequence) || sequence < 1 || sequence > 99_999) throw new Error("Membership number sequence out of range.");
+export function formatLocalId(year: number, sequence: number): string {
+  if (!Number.isInteger(sequence) || sequence < 1 || sequence > 99_999) throw new Error("Local reference sequence out of range.");
   return `IIAU-${year}-${String(sequence).padStart(5, "0")}`;
 }
 
 /** Columns of the file sent to IIA Global to register newly approved members. */
 export const globalExportColumns = [
-  "membership_number", "title", "full_name", "email", "phone", "date_of_birth", "gender", "nationality",
+  "iia_uganda_reference", "title", "full_name", "email", "phone", "date_of_birth", "gender", "nationality",
   "employer", "job_title", "membership_category", "highest_qualification", "professional_qualifications",
   "existing_global_id", "approved_on",
 ] as const;

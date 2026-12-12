@@ -82,7 +82,7 @@ function ApplicationList({ listing, onOpen }: { listing: Listing; onOpen: (id: s
           <span className="tag">{a.paid ? "Fee paid" : "Fee unpaid"}</span>
           {a.overdue && <span className="tag">Over {turnaroundDays} days</span>}
           {listing.queue === "decided"
-            ? <>{a.decidedAt && formatKampalaDate(a.decidedAt)} by {a.decidedBy}{a.memberNumber && <> · {a.memberNumber}</>}</>
+            ? <>{a.decidedAt && formatKampalaDate(a.decidedAt)} by {a.decidedBy}{a.localId && <> · {a.localId}</>}</>
             : a.waitingSince && <>{a.waitingSince === a.submittedAt ? "Submitted" : "Resubmitted"} {formatKampalaDate(a.waitingSince)} ·{" "}
               {a.daysWaiting === 1 ? "1 day" : `${a.daysWaiting} days`} ago</>}
         </p>
@@ -154,7 +154,7 @@ function ApplicationReview({ user, id, onClose, onDone }: {
         <span className="tag">{applicationStates[detail.state]}</span>
         {detail.overdue && <span className="tag">Over {turnaroundDays} days</span>}
         {detail.submittedAt && <>Submitted {formatKampalaDateTime(detail.submittedAt)}</>}
-        {detail.memberNumber && <> · Member {detail.memberNumber}</>}
+        {detail.localId && <> · Reference {detail.localId}</>}
       </p>
       {detail.invoice && <p className="mt-2">Joining fee {formatUgx(detail.invoice.amountUgx)} · invoice {detail.invoice.number} ·{" "}
         <strong>{detail.invoice.status === "paid" ? "Paid" : "Not paid yet"}</strong></p>}
