@@ -1,26 +1,82 @@
 @import "tailwindcss";
 
+/*
+ * IIA Uganda design tokens. The brand navy is `brand-900`; every other shade
+ * is derived from it, so a confirmed brand code can be swapped in here alone.
+ */
 @theme {
-  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-brand-50: #f3f6fb;
+  --color-brand-100: #e6edf7;
+  --color-brand-200: #cfdcef;
+  --color-brand-300: #a9c0e1;
+  --color-brand-400: #7b9dcd;
+  --color-brand-500: #5479b6;
+  --color-brand-600: #3d619f;
+  --color-brand-700: #2f4f86;
+  --color-brand-800: #264374;
+  --color-brand-900: #1e3a6b;
+  --color-brand-950: #142949;
+
+  --color-canvas: #f6f8fb;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    /* A soft brand glow behind the top of the page. */
+    background-image: radial-gradient(60rem 22rem at 50% -6rem, rgb(30 58 107 / 0.09), transparent 70%);
+    background-repeat: no-repeat;
+  }
+  h1, h2, h3 { letter-spacing: -0.015em; }
+  a { text-underline-offset: 3px; }
+  @media print { body { background: white; } }
 }
 
 :focus-visible {
-  outline: 3px solid #c48121;
-  outline-offset: 4px;
+  outline: 3px solid var(--color-brand-400);
+  outline-offset: 2px;
+  border-radius: 0.375rem;
 }
 
+/* Shared surfaces and controls */
+.card { background: white; border: 1px solid var(--color-slate-200); border-radius: 1rem; box-shadow: var(--shadow-card); }
+.logo-tile {
+  display: inline-grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: .7rem;
+  background: var(--color-brand-900); color: white; font-weight: 700; font-size: .95rem; letter-spacing: .02em;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: .6rem;
+  padding: .6rem 1.1rem; font-weight: 600; line-height: 1.25; transition: background-color .15s, border-color .15s, color .15s;
+  border: 1px solid var(--color-slate-300); background: white; color: var(--color-brand-900); cursor: pointer;
+}
+.btn:hover { border-color: var(--color-brand-300); background: var(--color-brand-50); }
+.btn-primary { background: var(--color-brand-900); border-color: var(--color-brand-900); color: white; box-shadow: 0 1px 2px rgb(15 23 42 / .12); }
+.btn-primary:hover { background: var(--color-brand-800); border-color: var(--color-brand-800); }
+.btn:disabled { opacity: .6; cursor: default; }
+.btn-sm { padding: .4rem .8rem; font-size: .875rem; }
+
 /* Public forms */
-.registration label { display: grid; gap: .4rem; font-weight: 600; }
+.registration label { display: grid; gap: .45rem; font-weight: 600; color: var(--color-slate-800); }
 .registration label.choice { display: flex; align-items: center; gap: .6rem; font-weight: 400; }
-.registration input:not([type=radio]):not([type=checkbox]) { border: 1px solid #78716c; border-radius: .25rem; padding: .6rem; font-weight: 400; width: 100%; background: white; }
-.registration small { font-weight: 400; color: #57534e; }
+.registration input:not([type=radio]):not([type=checkbox]), .registration select, .registration textarea {
+  border: 1px solid var(--color-slate-300); border-radius: .6rem; padding: .7rem .85rem; font-weight: 400; width: 100%;
+  background: white; transition: border-color .15s, box-shadow .15s;
+}
+.registration input:not([type=radio]):not([type=checkbox]):focus, .registration select:focus, .registration textarea:focus {
+  outline: none; border-color: var(--color-brand-600); box-shadow: 0 0 0 3px var(--color-brand-200);
+}
+.registration input[type=radio], .registration input[type=checkbox] { accent-color: var(--color-brand-900); width: 1rem; height: 1rem; }
+.registration small { font-weight: 400; color: var(--color-slate-600); }
 .registration label.ticket-option { display: flex; align-items: flex-start; gap: .75rem; padding: 1rem; font-weight: 400; }
 
-/* Member portal status card: colour supports the written status, never replaces it. */
-.portal-status { border: 2px solid; border-left-width: 8px; border-radius: .5rem; padding: 1.25rem 1.5rem; background: white; }
-.portal-status.good { border-color: #0f766e; background: #f0fdfa; }
-.portal-status.good h2, .portal-status.good > p:nth-of-type(1) { color: #115e59; }
-.portal-status.warning { border-color: #d97706; background: #fffbeb; }
+/* Status cards: colour supports the written status, never replaces it. */
+.portal-status { border: 1px solid; border-left-width: 6px; border-radius: 1rem; padding: 1.25rem 1.5rem; background: white; box-shadow: var(--shadow-card); }
+.portal-status.good { border-color: #a7f3d0; border-left-color: #047857; background: #f0fdf7; }
+.portal-status.good h2, .portal-status.good > p:nth-of-type(1) { color: #065f46; }
+.portal-status.warning { border-color: #fde68a; border-left-color: #d97706; background: #fffbeb; }
 .portal-status.warning h2, .portal-status.warning > p:nth-of-type(1) { color: #92400e; }
-.portal-status.stop { border-color: #b91c1c; background: #fef2f2; }
+.portal-status.stop { border-color: #fecaca; border-left-color: #b91c1c; background: #fef2f2; }
 .portal-status.stop h2, .portal-status.stop > p:nth-of-type(1) { color: #991b1b; }

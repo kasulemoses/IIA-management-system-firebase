@@ -46,10 +46,10 @@ export function MembersWorkspace({ user }: { user: User }) {
     {overview && <Register key={refresh} user={user} />}
     {history.length > 0 && <section className="mt-6" aria-labelledby="history-heading">
       <h2 id="history-heading">Recent imports</h2>
-      <ul className="panel divide-y divide-stone-200">{history.map(b => <li key={b.id} className="break-words py-3 first:pt-0 last:pb-0">
+      <ul className="panel divide-y divide-slate-200">{history.map(b => <li key={b.id} className="break-words py-3 first:pt-0 last:pb-0">
         <strong>{sources[b.source]} · {b.completed ? "Complete" : "In progress"}</strong>
         <p>{b.totals.imported} added · {b.totals.existing} already present · {b.totals.held} set aside for review</p>
-        <p className="text-sm text-stone-600">Started by {b.actor} · updated {formatKampalaDateTime(b.at)}</p>
+        <p className="text-sm text-slate-600">Started by {b.actor} · updated {formatKampalaDateTime(b.at)}</p>
       </li>)}</ul>
     </section>}
   </>;
@@ -93,18 +93,18 @@ function Register({ user }: { user: User }) {
     {error && <p role="alert">{error}</p>}
     {busy && !page && <p role="status">{request.query ? "Searching…" : "Loading the register…"}</p>}
     {page && page.items.length === 0 && <p>{request.query ? "No member matches that search." : "No members have been added yet. Import a file to start the register."}</p>}
-    {page && page.items.length > 0 && <ul className="divide-y divide-stone-200" aria-label="Members">{page.items.map(m =>
+    {page && page.items.length > 0 && <ul className="divide-y divide-slate-200" aria-label="Members">{page.items.map(m =>
       <li key={m.id} className="grid gap-1 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6">
         <div className="min-w-0 break-words">
           <p className="font-semibold">{m.name || "Name not recorded"}</p>
           <p className="text-sm">{m.globalId ? <>Global ID <span className="font-mono">{m.globalId}</span></> : "No Global ID yet"}
             {m.category && <> · {m.category}</>}{m.organisation && <> · {m.organisation}</>}</p>
-          <p className="text-sm text-stone-600">{[m.email, m.phone].filter(Boolean).join(" · ") || "No contact details"}</p>
+          <p className="text-sm text-slate-600">{[m.email, m.phone].filter(Boolean).join(" · ") || "No contact details"}</p>
         </div>
         <div className="text-sm sm:text-right">
           <p><span className="tag">{memberStatuses[m.status] ?? m.status}</span></p>
           {m.paidThrough && <p>Paid through {formatKampalaDate(m.paidThrough + "T12:00:00+03:00")}</p>}
-          <p className="text-stone-600">{sources[m.source]} · {m.sourceId}</p>
+          <p className="text-slate-600">{sources[m.source]} · {m.sourceId}</p>
         </div>
       </li>)}</ul>}
     {page?.truncated && <p className="mt-3">Showing the first 50 matches. Refine the search to narrow it down.</p>}

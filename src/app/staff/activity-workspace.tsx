@@ -34,10 +34,10 @@ export function ActivityWorkspace({ user }: { user: User }) {
     {error && <p role="alert">{error} <button onClick={() => { setBusy(true); setAttempt(a => a + 1); }}>Retry</button></p>}
     {busy && <p role="status">Loading activity…</p>}
     {!busy && !error && items.length === 0 && <p>No staff activity has been recorded yet.</p>}
-    {items.length > 0 && <ol className="panel divide-y divide-stone-200">{items.map(item =>
+    {items.length > 0 && <ol className="panel divide-y divide-slate-200">{items.map(item =>
       <li key={item.id} className="break-words py-3 first:pt-0 last:pb-0">
         <p><span className="tag">{areaLabels[item.area] ?? item.area}</span> {item.summary}</p>
-        <p className="text-sm text-stone-600">{item.actor} · {formatKampalaDateTime(item.at)}</p>
+        <p className="text-sm text-slate-600">{item.actor} · {formatKampalaDateTime(item.at)}</p>
       </li>)}</ol>}
     {next && <button className="mt-4" disabled={busy} onClick={() => { setBusy(true); setCursor(next); }}>Load older activity</button>}
   </>;

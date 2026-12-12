@@ -11,11 +11,11 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
 
   return (
     <>
-      <Link href="/events" className="text-teal-800 underline">All upcoming events</Link>
+      <Link href="/events" className="inline-flex items-center gap-1 text-sm font-medium text-brand-800 hover:text-brand-950">← All upcoming events</Link>
       <EventDetails {...event} />
       {event.tickets.length > 0 && event.registrationClosesAt > new Date() &&
         <Link href={`/events/${event.slug}/register`}
-          className="mt-10 inline-block rounded bg-teal-900 px-5 py-3 font-semibold text-white">Register for this event</Link>}
+          className="btn btn-primary mt-10 px-6 py-3">Register for this event</Link>}
     </>
   );
 }

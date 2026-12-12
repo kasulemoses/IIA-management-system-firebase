@@ -14,12 +14,12 @@ export default async function ReceiptPage({ params }: PageProps<"/receipts/[toke
   if (!receipt) notFound();
 
   return (
-    <article className="rounded-lg border border-stone-300 bg-white p-6 sm:p-10 print:border-0 print:p-0">
+    <article className="card p-6 sm:p-10 print:border-0 print:p-0 print:shadow-none">
       <DocumentHeader issuer={receipt.issuer} title="Official receipt" number={receipt.number}
         issued={`Issued ${formatKampalaDate(receipt.issuedAt)}`} badge={{ text: "Paid", tone: "paid" }} />
       <Party heading="Received from" party={receipt.receivedFrom} />
       <LinesTable lines={receipt.lines} totalLabel="Amount received" totalUgx={receipt.amountUgx} />
-      <dl className="mt-8 grid gap-x-8 gap-y-3 border-t border-stone-300 pt-6 sm:grid-cols-2">
+      <dl className="mt-8 grid gap-x-8 gap-y-3 border-t border-slate-300 pt-6 sm:grid-cols-2">
         {([
           ["Invoice", receipt.invoiceNumber, true],
           ["Payment method", paymentMethods[receipt.method], false],

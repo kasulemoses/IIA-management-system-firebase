@@ -44,10 +44,10 @@ export function PaymentsWorkspace({ user }: { user: User }) {
     </section>}
     {overview && overview.decided.length > 0 && <section className="mt-8" aria-labelledby="decided-heading">
       <h2 id="decided-heading">Recent decisions</h2>
-      <ul className="panel divide-y divide-stone-200">{overview.decided.map(p =>
+      <ul className="panel divide-y divide-slate-200">{overview.decided.map(p =>
         <li key={p.id} className="break-words py-3 first:pt-0 last:pb-0">
           <p><span className="tag">{decisionLabels[p.status]}</span> <strong>{p.invoiceNumber}</strong> · {p.billTo} · {formatUgx(p.amountUgx)}</p>
-          <p className="text-sm text-stone-600">{paymentMethods[p.method]} {p.reference} · recorded by {p.recordedBy} · decided by {p.decidedBy}
+          <p className="text-sm text-slate-600">{paymentMethods[p.method]} {p.reference} · recorded by {p.recordedBy} · decided by {p.decidedBy}
             {p.decidedAt && <> · {formatKampalaDateTime(p.decidedAt)}</>}</p>
           {p.receiptNumber && <p className="text-sm">Receipt <span className="font-mono">{p.receiptNumber}</span></p>}
           {p.rejectionReason && <p className="text-sm">Reason: {p.rejectionReason}</p>}
@@ -102,7 +102,7 @@ function RecordPayment({ user, onRecorded }: { user: User; onRecorded: (message:
     </form>
     {error && <p role="alert" className="mt-4">{error}</p>}
     {invoice && <div className="mt-6 grid gap-5">
-      <div className="rounded border border-stone-300 bg-stone-50 p-4">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
         <p className="font-semibold">{invoice.number} · {invoiceStatusLabels[invoice.status]}</p>
         <p className="break-words">{invoice.billTo.organisation ? `${invoice.billTo.organisation} (${invoice.billTo.name})` : invoice.billTo.name} · {invoice.billTo.email}</p>
         {invoice.lines.map((line, i) => <p key={i} className="break-words text-sm">{line.description}</p>)}
@@ -156,7 +156,7 @@ function PendingPayment({ user, payment: p, canDecide, mine, onDecided, onError 
       <p className="font-semibold tabular-nums">{formatUgx(p.amountUgx)}</p>
     </div>
     <p className="break-words text-sm">{paymentMethods[p.method]} · reference <span className="font-mono">{p.reference}</span> · received {formatKampalaDate(p.paidOn + "T12:00:00+03:00")}</p>
-    <p className="text-sm text-stone-600">Recorded by {p.recordedBy}{p.recordedAt && <> · {formatKampalaDateTime(p.recordedAt)}</>}</p>
+    <p className="text-sm text-slate-600">Recorded by {p.recordedBy}{p.recordedAt && <> · {formatKampalaDateTime(p.recordedAt)}</>}</p>
     {p.notes && <p className="mt-1 break-words text-sm">Notes: {p.notes}</p>}
     {p.flags.length > 0 && <ul className="mt-2 text-sm font-semibold text-amber-900">{p.flags.map(f => <li key={f}>⚠ {paymentFlags[f]}</li>)}</ul>}
     {mine && <p className="mt-2 text-sm">Waiting for a second person to approve.</p>}

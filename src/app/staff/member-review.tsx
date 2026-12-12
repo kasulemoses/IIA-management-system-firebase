@@ -45,9 +45,9 @@ export function MemberReview({ user, overview, onChanged }: { user: User; overvi
 
     {settled.length > 0 && <>
       <h3 className="section-title mt-8">Recently settled</h3>
-      <ul className="divide-y divide-stone-200">{settled.map(row => <li key={row.id} className="break-words py-2">
+      <ul className="divide-y divide-slate-200">{settled.map(row => <li key={row.id} className="break-words py-2">
         <span className="tag">{exceptionStateLabels[row.state]}</span> {row.proposal?.fields.name || row.fields.name || row.fields.sourceId}
-        <span className="block text-sm text-stone-600">{sources[row.source]} row {row.row} · by {row.decidedBy}
+        <span className="block text-sm text-slate-600">{sources[row.source]} row {row.row} · by {row.decidedBy}
           {row.decidedAt && <> · {formatKampalaDateTime(row.decidedAt)}</>}{row.reason && <> · {row.reason}</>}</span>
       </li>)}</ul>
     </>}
@@ -56,7 +56,7 @@ export function MemberReview({ user, overview, onChanged }: { user: User; overvi
 
 function RowHeading({ row }: { row: Row }) {
   return <p className="font-semibold break-words">{row.fields.name || row.fields.globalId || row.fields.sourceId || "Unnamed row"}
-    <span className="block text-sm font-normal text-stone-600">{sources[row.source]} file, row {row.row}</span></p>;
+    <span className="block text-sm font-normal text-slate-600">{sources[row.source]} file, row {row.row}</span></p>;
 }
 
 function OpenRow({ user, row, canCorrect, onChanged }: { user: User; row: Row; canCorrect: boolean; onChanged: (message: string) => void }) {

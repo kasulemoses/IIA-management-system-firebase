@@ -64,7 +64,7 @@ export function ImportPanel({ user, onImported }: { user: User; onImported: (mes
       You can also include <code>full_name</code>, <code>email</code>, <code>phone</code>, <code>organisation</code>, <code>category</code> and <code>paid_through</code> (YYYY-MM-DD).
       Rows with problems are set aside for review below; nothing is overwritten.</p>
     <fieldset disabled={busy} className="grid gap-4">
-      <label>Source system<select className="rounded border border-stone-500 bg-white p-2" value={source} onChange={e => { setSource(e.target.value as Source); reset(); }}>
+      <label>Source system<select className="rounded-xl border border-slate-200 bg-white p-2 shadow-sm" value={source} onChange={e => { setSource(e.target.value as Source); reset(); }}>
         {Object.entries(sources).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
       <label>Member CSV<input type="file" accept=".csv,text/csv" onChange={e => { setFile(e.target.files?.[0] ?? null); reset(); }} /></label>
@@ -76,7 +76,7 @@ export function ImportPanel({ user, onImported }: { user: User; onImported: (mes
       <h2>Import preview</h2>
       <p>{counts.ready} ready to add · {counts.existing} already present · {counts.held} to set aside for review</p>
       <button className="my-2" aria-pressed={heldOnly} onClick={() => { setHeldOnly(!heldOnly); setPage(0); }}>{heldOnly ? "Show all rows" : "Show held rows"}</button>
-      <ol className="divide-y divide-stone-200">{rows.slice(page * pageSize, (page + 1) * pageSize).map(row => <li key={row.row} className="break-words py-2">
+      <ol className="divide-y divide-slate-200">{rows.slice(page * pageSize, (page + 1) * pageSize).map(row => <li key={row.row} className="break-words py-2">
         <strong>Row {row.row} · {decisionLabels[row.decision]}</strong> · {row.fields.name || row.fields.globalId || row.fields.sourceId}
         <p>Source ID {row.fields.sourceId || "—"} · Global ID {row.fields.globalId || "—"} · {row.fields.status || "Missing status"}{row.fields.email && <> · {row.fields.email}</>}</p>
         {row.issues.length > 0 && <p>{row.issues.map(issue => issueLabels[issue]).join(". ")}</p>}

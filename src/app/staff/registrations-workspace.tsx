@@ -34,10 +34,10 @@ export function RegistrationsWorkspace({ user }: { user: User }) {
     {error && <p role="alert">{error}</p>}
     {!events && !error && <p role="status">Loading events…</p>}
     {events && events.length === 0 && <p>No events have been published yet.</p>}
-    {events && events.length > 0 && <ul className="panel divide-y divide-stone-200">{events.map(event =>
+    {events && events.length > 0 && <ul className="panel divide-y divide-slate-200">{events.map(event =>
       <li key={event.slug} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
         <span className="min-w-0 break-words"><button onClick={() => setSelected(event)}>{event.title}</button>
-          <span className="block text-sm text-stone-600">{formatKampalaDate(event.startsAt)}</span></span>
+          <span className="block text-sm text-slate-600">{formatKampalaDate(event.startsAt)}</span></span>
         <span>{capacityText(event.registered, event.capacity)}</span>
       </li>)}</ul>}
   </>;
@@ -100,19 +100,19 @@ function EventRegistrations({ user, event }: { user: User; event: Events[number]
     {error && <p role="alert">{error}</p>}
     {busy && <p role="status">Loading registrations…</p>}
     {page && page.items.length === 0 && <p>Nobody has registered yet.</p>}
-    {page && page.items.length > 0 && <ul className="panel divide-y divide-stone-200">{page.items.map(r =>
+    {page && page.items.length > 0 && <ul className="panel divide-y divide-slate-200">{page.items.map(r =>
       <li key={r.id} className="grid gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6">
         <div className="min-w-0 break-words">
           <p className="font-semibold">{r.attendee.fullName}</p>
           <p className="text-sm">{[r.attendee.organisation, r.attendee.jobTitle].filter(Boolean).join(" · ") || "No organisation given"}</p>
-          <p className="text-sm text-stone-600">{r.attendee.email} · {r.attendee.phone} · {attendanceLabels[r.attendee.attendance]}</p>
-          {r.attendee.memberNumber && <p className="text-sm text-stone-600">Member {r.attendee.memberNumber}{r.memberVerified && " · verified"}</p>}
+          <p className="text-sm text-slate-600">{r.attendee.email} · {r.attendee.phone} · {attendanceLabels[r.attendee.attendance]}</p>
+          {r.attendee.memberNumber && <p className="text-sm text-slate-600">Member {r.attendee.memberNumber}{r.memberVerified && " · verified"}</p>}
         </div>
         <div className="text-sm sm:text-right">
           <p><span className="tag">{paymentLabels[r.paymentStatus]}</span>{r.checkedInAt && <span className="tag">Checked in</span>}</p>
           <p>{r.ticketName} · {formatUgx(r.amountUgx)}</p>
           {r.invoiceNumber && <p className="font-mono">{r.invoiceNumber}</p>}
-          <p className="text-stone-600">{formatKampalaDateTime(r.registeredAt)}</p>
+          <p className="text-slate-600">{formatKampalaDateTime(r.registeredAt)}</p>
         </div>
       </li>)}</ul>}
     {page?.next && <button className="mt-4" disabled={busy} onClick={() => { setBusy(true); setCursor(page.next!); }}>Load more registrations</button>}
