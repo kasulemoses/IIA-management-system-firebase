@@ -229,7 +229,7 @@ export async function approvePayment(token: string, paymentId: string) {
       recordedBy: payment.get("recordedBy"), confirmedBy: ctx.actor, category,
     });
     tx.create(db.doc(`receiptAccess/${sha256(receiptToken)}`), { receiptNumber });
-    // Daily income totals for the staff overview, counted on the day Finance confirms the payment.
+    // Daily income totals for the staff overview, counted on the day the payment is approved.
     const amountUgx = Number(payment.get("amountUgx"));
     const day = kampalaToday(now);
     tx.set(db.doc(`incomeDays/${day}`), {

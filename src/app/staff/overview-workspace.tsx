@@ -97,7 +97,7 @@ function Finance({ payments, income, today, open }: {
   return <Section id="overview-finance" title="Payments and income" action={<OpenButton label="Open Payments" onClick={open} />}>
     {payments && <dl className="report-tiles" aria-label="Payments">
       <Tile label="Awaiting approval" value={number(payments.awaitingApproval)}
-        note={payments.flagged ? `${plural(payments.flagged, "has a problem flag", "have problem flags")}` : undefined} />
+        note={payments.flagged ? `${number(payments.flagged)} flagged with a problem` : undefined} />
     </dl>}
     {income && <>
       <dl className="report-tiles money" aria-label="Confirmed income">
@@ -113,7 +113,7 @@ function Finance({ payments, income, today, open }: {
           <Table caption="This year by payment method" head={["Method", "Amount"]}
             rows={income.byMethod.map(m => [paymentMethods[m.method] ?? m.method, money(m.amountUgx)])} />
         </div>}
-      <p className="text-sm text-slate-600">Income counts payments on the day Finance approved them. Imported ERP history is not included.</p>
+      <p className="text-sm text-slate-600">Income counts each payment on the day it was approved. Imported ERP history is not included.</p>
     </>}
   </Section>;
 }

@@ -14,6 +14,12 @@ import {
 
 const adminDate = (value: unknown) => value instanceof Timestamp ? value.toDate() : null;
 const count = async (query: Query) => (await query.count().get()).data().count;
+/**
+ * Upper bound on member records read for "expiring soon". With a June–May year most
+ * members share one paid-through date, so near the end of May this reads the whole
+ * active register (about 800 today). Status and date together would need a composite index.
+ */
+const maxExpiringRead = 5_000;
 /** Upcoming events listed on the overview. */
 const eventsShown = 8;
 /** Recent activity entries listed on the overview. */
@@ -25,7 +31,7 @@ async function memberSection(db: Firestore, granted: ReadonlySet<Permission>, to
   const until = addDays(today, expiringWindowDays);
   const [counts, expiring, toReview, toApprove, profileChanges] = await Promise.all([
     Promise.all(statuses.map(status => count(members.where("status", "==", status)))),
-    members.where("paidThrough", ">=", today).where("paidThrough", "<=", until).select("status").get(),
+    members.where("paidThrough", ">=", today).where("paidThrough", "<=", until).select("status").limit(maxExpiringRead).get(),
     granted.has("members.manage") ? count(db.collection("memberExceptions").where("state", "==", "open")) : null,
     granted.has("members.approve") ? count(db.collection("memberExceptions").where("state", "==", "pendingApproval")) : null,
     granted.has("members.manage") ? count(db.collection("profileRequests").where("state", "==", "pendingReview")) : null,
@@ -71,7 +77,6 @@ async function eventSection(db: Firestore, now: Date) {
     return {
       slug: event.slug, title: event.title, startsAt: event.startsAt.toISOString(), endsAt: event.endsAt.toISOString(),
       registered, capacity: event.capacity, placesLeft: placesLeft({ registered, capacity: event.capacity }),
-      registrationClosesAt: event.registrationClosesAt.toISOString(),
     };
   });
 }
