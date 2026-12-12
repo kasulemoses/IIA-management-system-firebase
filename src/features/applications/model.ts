@@ -212,11 +212,85 @@ export function missingDocuments(uploaded: Partial<Record<DocumentKind, unknown>
   return (Object.keys(documentKinds) as DocumentKind[]).filter(kind => documentKinds[kind].required && !uploaded[kind]);
 }
 
+/**
+ * Where an application stands. Applicants edit only `draft` and `returned`.
+ * A Membership officer reviews `submitted` ones and recommends them;
+ * Management decides `recommended` ones (§1: two people for approvals).
+ */
 export const applicationStates = {
   draft: "Not yet submitted",
-  submitted: "Submitted",
+  submitted: "Awaiting review",
+  returned: "Returned for correction",
+  recommended: "Awaiting approval",
+  approved: "Approved",
+  rejected: "Not approved",
 } as const;
 export type ApplicationState = keyof typeof applicationStates;
+
+export function isApplicationState(value: unknown): value is ApplicationState {
+  return typeof value === "string" && Object.hasOwn(applicationStates, value);
+}
+
+/** Whether the applicant may change answers and documents. */
+export function applicantCanEdit(state: unknown): boolean {
+  return (state ?? "draft") === "draft" || state === "returned";
+}
+
+/** IIA Uganda aims to decide applications within 7 days of submission (§3). */
+export const turnaroundDays = 7;
+
+/** Whole days between submission and now, for the review queue. */
+export function daysWaiting(submittedAt: Date, now: Date): number {
+  return Math.max(0, Math.floor((now.getTime() - submittedAt.getTime()) / 86_400_000));
+}
+
+/** What the Membership officer confirms before recommending an application. */
+export const reviewChecks = {
+  identity: "Name, date of birth and ID details look genuine and consistent",
+  photo: "The photo is a clear, recent passport-size likeness",
+  academic: "The academic certificate is readable and matches the qualification given",
+  experience: `At least ${minimumExperienceYears} year of audit, risk or control experience is shown`,
+  reference: "The supervisor's reference is signed and supports the application",
+  declarations: "The disciplinary declaration has been considered",
+} as const;
+export type ReviewCheck = keyof typeof reviewChecks;
+export type ReviewChecks = Record<ReviewCheck, boolean>;
+
+/** Ticks as sent by the reviewer; anything other than `true` is unticked. */
+export function readChecks(input: unknown): ReviewChecks {
+  const source = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
+  return Object.fromEntries(Object.keys(reviewChecks).map(key => [key, source[key] === true])) as ReviewChecks;
+}
+
+export function uncheckedItems(checks: Partial<ReviewChecks> | undefined): ReviewCheck[] {
+  return (Object.keys(reviewChecks) as ReviewCheck[]).filter(key => checks?.[key] !== true);
+}
+
+export const noteLimit = 1000;
+
+/** A message or reason written by staff. Required unless `optional`. */
+export function readNote(value: unknown, label: string, optional = false): string {
+  const text = typeof value === "string" ? value.trim().replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n") : "";
+  if (!text && !optional) throw new WorkflowError(`Write ${label}.`);
+  if (text.length > noteLimit) throw new WorkflowError(`Keep ${label} to ${noteLimit} characters.`);
+  return text;
+}
+
+/**
+ * Membership numbers for members who joined online, per Kampala calendar year,
+ * for example IIAU-2027-00042. The IIA Global ID is added once Global registers them.
+ */
+export function formatMembershipNumber(year: number, sequence: number): string {
+  if (!Number.isInteger(sequence) || sequence < 1 || sequence > 99_999) throw new Error("Membership number sequence out of range.");
+  return `IIAU-${year}-${String(sequence).padStart(5, "0")}`;
+}
+
+/** Columns of the file sent to IIA Global to register newly approved members. */
+export const globalExportColumns = [
+  "membership_number", "title", "full_name", "email", "phone", "date_of_birth", "gender", "nationality",
+  "employer", "job_title", "membership_category", "highest_qualification", "professional_qualifications",
+  "existing_global_id", "approved_on",
+] as const;
 
 /** The joining fee invoiced on submission (confirmed UGX 500,000), read from configuration so it can change without a release. */
 export function applicationFee(env: Record<string, string | undefined> = process.env): number | null {

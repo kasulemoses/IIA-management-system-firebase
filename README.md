@@ -162,6 +162,21 @@ Submission runs in one transaction. It refuses an application whose email belong
 
 Set `IIA_APPLICATION_FEE_UGX` to the joining fee, confirmed as `500000` (UGX 500,000). Without it, applicants can save drafts but not submit.
 
+## Reviewing applications
+
+Submitted applications appear in the staff **Applications** workspace (Membership officers and Management) in four queues: To review, Awaiting approval, Returned to applicant, and Decided (last 90 days). Queues list the oldest first and flag applications waiting more than 7 days.
+
+| Step | Who (permission) | What happens |
+| --- | --- | --- |
+| Review | Membership officer (`members.manage`) | Opens the answers and documents, ticks the checklist, keeps a private note |
+| Return to applicant | Membership officer | The applicant is emailed the message and can edit and resubmit at `/apply`. The invoice stays the same |
+| Recommend | Membership officer | Needs every check ticked. Management is emailed |
+| Send back | Management (`members.approve`) | Returns a recommendation to the Membership office with a reason |
+| Approve | Management, not the recommender | Needs the joining fee paid. Creates the member (`source: application`, number `IIAU-YYYY-NNNNN`, status active) with the applicant's email, and sends a welcome email |
+| Do not approve | Management | The applicant is emailed the reason |
+
+Each step runs in one transaction with its activity log entry and emails, and is added to the application's history. Documents are read through a server action, never by a public link. **Download for IIA Global (CSV)** lists approved members not yet sent and marks them sent; tick "Include members sent before" to download everyone again without marking anything.
+
 ## Staff overview
 
 Staff open on **Overview** (questionnaire §11). Each section appears only for roles allowed to see it, and figures are read when the page opens (**Refresh** reloads them).
@@ -246,7 +261,7 @@ The integration suite signs in disposable users on the real local Auth and Fires
 firebase emulators:exec --only auth,firestore,storage --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3113. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports, the staff overview, staff reports and membership applications with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3114. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports, the staff overview, staff reports, membership applications and their review with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
 
 ```sh
 firebase emulators:exec --only auth,firestore,storage --project demo-iia-uganda "npm run test:browser"

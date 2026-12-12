@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { FieldValue, type DocumentReference, type DocumentSnapshot, type Firestore, type Transaction } from "firebase-admin/firestore";
-import { memberSearchKeys, sameMember, type Decision, type MemberRecord, type Source } from "./model.ts";
+import { memberSearchKeys, sameMember, type Decision, type MemberRecord, type RegisterSource } from "./model.ts";
 
 /**
  * The register keeps one document per source record, plus two lookup links:
@@ -11,7 +11,7 @@ import { memberSearchKeys, sameMember, type Decision, type MemberRecord, type So
  */
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
-export function memberKey(source: Source, sourceId: string) {
+export function memberKey(source: RegisterSource, sourceId: string) {
   return sha256(JSON.stringify([source, sourceId]));
 }
 
@@ -88,7 +88,7 @@ export async function readPreviousLinks(tx: Transaction, db: Firestore, p: Place
  * previous details (from readPreviousLinks) that no longer apply.
  */
 export function writeMember(tx: Transaction, db: Firestore, p: Placement, released: DocumentReference[],
-  origin: { batchId?: string; exceptionId?: string }) {
+  origin: { batchId?: string; exceptionId?: string; applicationId?: string }) {
   const ref = db.doc(`members/${p.key}`);
   const data = { ...p.record, search: memberSearchKeys(p.record), updatedAt: FieldValue.serverTimestamp() };
   if (p.member.exists) tx.set(ref, { ...data, ...origin }, { merge: true });

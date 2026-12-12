@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { User } from "firebase/auth";
 import {
-  applicationCategories, declarations, documentKinds, genders, missingDocuments, submissionProblems,
+  applicantCanEdit, applicationCategories, declarations, documentKinds, genders, missingDocuments, submissionProblems,
   type ApplicationFields, type DocumentKind,
 } from "@/features/applications/model";
 import { formatUgx } from "@/features/events/event-time";
@@ -36,22 +36,41 @@ export function ApplicationHome({ user, onSignOut }: { user: User; onSignOut: ()
   </div>;
   if (error) return <>{bar}<p role="alert">{error} <button className="btn btn-sm" onClick={() => setAttempt(a => a + 1)}>Retry</button></p></>;
   if (!application) return <>{bar}<p role="status">Loading your application…</p></>;
-  return <>{bar}{application.state === "draft"
+  return <>{bar}{applicantCanEdit(application.state)
     ? <ApplicationForm user={user} initial={application} onSubmitted={() => setAttempt(a => a + 1)} />
     : <Submitted application={application} />}</>;
 }
 
 function Submitted({ application }: { application: Application }) {
   const paid = application.invoice?.status === "paid";
+  if (application.state === "approved") {
+    return <section className="card mx-auto max-w-2xl border-t-4 border-t-emerald-600 p-6 sm:p-10" aria-labelledby="outcome-heading">
+      <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">Membership application</p>
+      <h1 id="outcome-heading" className="mt-1 text-2xl font-semibold tracking-tight">Welcome to IIA Uganda</h1>
+      <p className="mt-3">Congratulations, {application.fields.fullName}. Your application has been approved.</p>
+      {application.memberNumber && <p className="mt-3">Your membership number is <strong>{application.memberNumber}</strong>.</p>}
+      <p className="mt-3">We will register you with IIA Global and email you your Global member ID.</p>
+      <a className="btn btn-primary mt-6" href="/portal">Go to the member portal</a>
+    </section>;
+  }
+  if (application.state === "rejected") {
+    return <section className="card mx-auto max-w-2xl border-t-4 border-t-slate-400 p-6 sm:p-10" aria-labelledby="outcome-heading">
+      <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">Membership application</p>
+      <h1 id="outcome-heading" className="mt-1 text-2xl font-semibold tracking-tight">Application not approved</h1>
+      <p className="mt-3">Thank you for applying, {application.fields.fullName}. We are unable to approve your application at this time.</p>
+      {application.rejectionReason && <blockquote className="mt-4 whitespace-pre-line rounded-xl border border-slate-200 bg-slate-50 p-4">{application.rejectionReason}</blockquote>}
+      <p className="mt-4">If you have questions, please contact the Membership office.</p>
+    </section>;
+  }
   return <section className="card mx-auto max-w-2xl border-t-4 border-t-emerald-600 p-6 sm:p-10" aria-labelledby="submitted-heading">
     <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">Membership application</p>
     <h1 id="submitted-heading" className="mt-1 text-2xl font-semibold tracking-tight">Application submitted</h1>
     <p className="mt-3">Thank you, {application.fields.fullName}. We received your application
-      {application.submittedAt ? ` on ${formatKampalaDate(application.submittedAt)}` : ""}.</p>
+      {application.submittedAt ? ` on ${formatKampalaDate(application.submittedAt)}` : ""}. It is being reviewed.</p>
     {application.invoice && <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
       <p className="font-semibold">Joining fee: {formatUgx(application.invoice.amountUgx)}</p>
       <p className="mt-1">Invoice {application.invoice.number} · {paid ? "Paid" : "Awaiting payment"}</p>
-      {!paid && <p className="mt-1 text-sm text-slate-600">Please quote the invoice number when you pay.</p>}
+      {!paid && <p className="mt-1 text-sm text-slate-600">Please quote the invoice number when you pay. Your application can be approved once the fee is paid.</p>}
       <a className="btn btn-primary mt-4" href={application.invoice.path}>View and print your invoice</a>
     </div>}
     <h2 className="mt-8 text-lg font-semibold">What happens next</h2>
@@ -71,6 +90,7 @@ function ApplicationForm({ user, initial, onSubmitted }: { user: User; initial: 
   const [message, setMessage] = useState("");
   const [problems, setProblems] = useState<string[]>([]);
   const problemsRef = useRef<HTMLDivElement>(null);
+  const returned = initial.state === "returned";
 
   const text = (key: Text) => ({
     value: fields[key], name: key,
@@ -114,9 +134,14 @@ function ApplicationForm({ user, initial, onSubmitted }: { user: User; initial: 
     <header>
       <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">Membership application</p>
       <h1 className="mt-1 text-3xl font-semibold tracking-tight">Apply for IIA Uganda membership</h1>
+      {returned && <div role="note" aria-label="Correction requested" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
+        <p className="font-semibold">The Membership office has asked you to correct your application:</p>
+        <p className="mt-2 whitespace-pre-line">{initial.returnNote}</p>
+        <p className="mt-2 text-sm text-slate-700">Make the changes below and resubmit. Your invoice {initial.invoice?.number} stays the same.</p>
+      </div>}
       <p className="mt-2 text-slate-700">Fields marked <span aria-hidden="true">*</span><span className="sr-only">required</span> are needed to submit.
         You can save and come back at any time.</p>
-      {initial.feeUgx !== null
+      {returned ? null : initial.feeUgx !== null
         ? <p className="mt-2 text-slate-700">The joining fee of <strong>{formatUgx(initial.feeUgx)}</strong> is invoiced when you submit.</p>
         : <p className="notice mt-3 rounded-xl border border-amber-300 bg-amber-50 p-4">Online applications open soon. You can prepare and save your application now.</p>}
     </header>
@@ -216,8 +241,8 @@ function ApplicationForm({ user, initial, onSubmitted }: { user: User; initial: 
       </div>}
       {message && <p role="status" className="font-semibold text-brand-900">{message}</p>}
       <div className="flex flex-wrap gap-3">
-        <button className="btn btn-primary py-3" disabled={busy || initial.feeUgx === null} onClick={() => void submit()}>
-          {busy ? "Working…" : "Submit application"}</button>
+        <button className="btn btn-primary py-3" disabled={busy || (!returned && initial.feeUgx === null)} onClick={() => void submit()}>
+          {busy ? "Working…" : returned ? "Resubmit application" : "Submit application"}</button>
         <button className="btn py-3" disabled={busy} onClick={() => void saveForLater()}>Save and continue later</button>
       </div>
       {dirty && <p className="text-sm text-slate-600">You have unsaved changes.</p>}
@@ -272,13 +297,13 @@ function DocumentSlot({ user, kind, uploaded, disabled, onChange }: {
   }
 
   return <li className="rounded-xl border border-slate-200 bg-white p-4" aria-label={rule.label}>
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div className="min-w-0">
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0 flex-1">
         <label htmlFor={inputId} className="!block">{rule.label}{rule.required ? " *" : <small> (optional)</small>}</label>
         <p className="text-sm text-slate-600">{rule.accept}</p>
         {uploaded && <p className="mt-1 break-words text-sm font-medium text-emerald-800">✓ {uploaded.name} · {sizeLabel(uploaded.size)}</p>}
       </div>
-      {uploaded && <button className="btn btn-sm" disabled={disabled || busy} onClick={() => void remove()}>Remove</button>}
+      {uploaded && <button className="btn btn-sm shrink-0" disabled={disabled || busy} onClick={() => void remove()}>Remove</button>}
     </div>
     <input id={inputId} ref={input} type="file" accept={rule.types.join(",")} className="mt-3 w-full text-sm"
       disabled={disabled || busy} onChange={e => void upload(e.target.files?.[0])} />

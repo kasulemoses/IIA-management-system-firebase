@@ -9,6 +9,7 @@ import { formatKampalaDate } from "@/lib/format/dates";
 import { getMyAccess } from "./access-actions";
 import { EventsWorkspace } from "./workspace";
 import { MembersWorkspace } from "./members-workspace";
+import { ApplicationsWorkspace } from "./applications-workspace";
 import { StaffAccessWorkspace } from "./staff-access-workspace";
 import { ActivityWorkspace } from "./activity-workspace";
 import { RegistrationsWorkspace } from "./registrations-workspace";
@@ -31,6 +32,7 @@ const workspaces = [
   { id: "registrations", label: "Registrations", anyOf: ["registrations.read"] },
   { id: "payments", label: "Payments", anyOf: ["payments.record", "payments.approve"] },
   { id: "checkIn", label: "Check-in", anyOf: ["checkin.scan"] },
+  { id: "applications", label: "Applications", anyOf: ["members.manage", "members.approve"] },
   { id: "members", label: "Members", anyOf: ["members.manage", "members.approve"] },
   { id: "reports", label: "Reports", anyOf: reportPermissions },
   { id: "staff", label: "Staff access", anyOf: ["staff.manage"] },
@@ -73,6 +75,7 @@ export function StaffAreas({ user }: { user: User }) {
     {current.id === "registrations" && <RegistrationsWorkspace user={user} />}
     {current.id === "payments" && <PaymentsWorkspace user={user} />}
     {current.id === "checkIn" && <CheckInWorkspace user={user} />}
+    {current.id === "applications" && <ApplicationsWorkspace user={user} />}
     {current.id === "members" && <MembersWorkspace user={user} />}
     {current.id === "reports" && <ReportsWorkspace user={user} />}
     {current.id === "staff" && <StaffAccessWorkspace user={user} />}

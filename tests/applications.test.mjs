@@ -4,15 +4,8 @@ import {
   applicationFee, checkDocument, cleanFileName, emptyFields, missingDocuments, readDraft, sniffType, submissionProblems,
 } from "../src/features/applications/model.ts";
 import { incomeCategory } from "../src/features/dashboard/model.ts";
+import { completeFields } from "./support/applications.mjs";
 
-export const completeFields = () => ({
-  ...emptyFields(), title: "Ms", fullName: "Sarah Nakato", dateOfBirth: "1990-04-12", nationality: "Ugandan", idNumber: "CM90012345ABCD",
-  phone: "+256 772 123456", address: "Plot 5, Kampala", employer: "Example Audit Ltd", jobTitle: "Internal auditor", experienceYears: "4",
-  institution: "Makerere University", qualification: "BCom (Accounting)", graduationYear: "2012",
-  refereeName: "John Okello", refereePosition: "Head of Audit", refereeOrganisation: "Example Audit Ltd",
-  refereeEmail: "john@example.test", refereePhone: "+256 700 111222", hasDisciplinaryRecord: "no",
-  declareEthics: true, declareAccurate: true, declareDataUse: true, declareServiceMessages: true,
-});
 
 test("drafts save half-finished answers, trimmed and limited, ignoring unknown keys", () => {
   const draft = readDraft({ fullName: "  Sarah   Nakato ", declareEthics: "yes", admin: true, experienceYears: 4 });
@@ -70,4 +63,25 @@ test("the joining fee comes from configuration, and applications stay closed wit
   assert.equal(applicationFee({ IIA_APPLICATION_FEE_UGX: " 50000 " }), 50000);
   for (const value of [undefined, "", "0", "-5", "50,000", "1e6"]) assert.equal(applicationFee({ IIA_APPLICATION_FEE_UGX: value }), null, String(value));
   assert.equal(incomeCategory({ type: "membershipApplication" }), "applications");
+});
+
+test("review rules: who may edit, the checklist, notes, waiting time and membership numbers", async () => {
+  const { applicantCanEdit, readChecks, uncheckedItems, readNote, daysWaiting, formatMembershipNumber, reviewChecks } =
+    await import("../src/features/applications/model.ts");
+  assert.deepEqual(["draft", undefined, "returned", "submitted", "recommended", "approved", "rejected"].map(applicantCanEdit),
+    [true, true, true, false, false, false, false]);
+  const all = Object.fromEntries(Object.keys(reviewChecks).map(k => [k, true]));
+  assert.deepEqual(uncheckedItems(readChecks(all)), []);
+  assert.deepEqual(uncheckedItems(readChecks({ ...all, photo: "yes", extra: true })), ["photo"]);
+  assert.equal("extra" in readChecks({ extra: true }), false);
+  assert.equal(readNote("  Please   upload\n\n\n\na clearer photo ", "a note"), "Please upload\n\na clearer photo");
+  assert.equal(readNote(undefined, "a note", true), "");
+  assert.throws(() => readNote(" ", "the reason"), /Write the reason/);
+  assert.throws(() => readNote("x".repeat(1001), "the reason"), /1000 characters/);
+  const submitted = new Date("2027-03-01T09:00:00+03:00");
+  assert.equal(daysWaiting(submitted, new Date("2027-03-08T08:59:00+03:00")), 6);
+  assert.equal(daysWaiting(submitted, new Date("2027-03-08T09:00:00+03:00")), 7);
+  assert.equal(daysWaiting(submitted, new Date("2027-02-28T09:00:00+03:00")), 0);
+  assert.equal(formatMembershipNumber(2027, 42), "IIAU-2027-00042");
+  assert.throws(() => formatMembershipNumber(2027, 100000), /out of range/);
 });
