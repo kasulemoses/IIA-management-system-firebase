@@ -164,7 +164,7 @@ Set `IIA_APPLICATION_FEE_UGX` to the joining fee, confirmed as `500000` (UGX 500
 
 ## Reviewing applications
 
-Submitted applications appear in the staff **Applications** workspace (Membership officers and Management) in four queues: To review, Awaiting approval, Returned to applicant, and Decided (last 90 days). Queues list the oldest first and flag applications waiting more than 7 days.
+Submitted applications appear in the staff **Applications** workspace (Membership officers and Management) in four queues: To review, Awaiting approval, Returned to applicant, and Decided (last 90 days). Queues list the oldest first and flag applications waiting more than 7 days since their latest complete submission.
 
 | Step | Who (permission) | What happens |
 | --- | --- | --- |
@@ -173,9 +173,9 @@ Submitted applications appear in the staff **Applications** workspace (Membershi
 | Recommend | Membership officer | Needs every check ticked. Management is emailed |
 | Send back | Management (`members.approve`) | Returns a recommendation to the Membership office with a reason |
 | Approve | Management, not the recommender | Needs the joining fee paid. Creates the member (`source: application`, number `IIAU-YYYY-NNNNN`, status active) with the applicant's email, and sends a welcome email |
-| Do not approve | Management | The applicant is emailed the reason |
+| Do not approve | Management | The applicant is emailed the reason. An unpaid invoice is cancelled; a paid one stays paid and Finance officers are emailed to refund it |
 
-Each step runs in one transaction with its activity log entry and emails, and is added to the application's history. Documents are read through a server action, never by a public link. **Download for IIA Global (CSV)** lists approved members not yet sent and marks them sent; tick "Include members sent before" to download everyone again without marking anything.
+Each step runs in one transaction with its activity log entry and emails, and is added to the application's history. Reviewers open documents through `POST /staff/application-document`, which needs their sign-in token and returns the file's bytes; there is never a public link. **Download for IIA Global (CSV)** lists approved members not yet sent and marks them sent; tick "Include members sent before" to download everyone again without marking anything.
 
 ## Staff overview
 

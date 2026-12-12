@@ -6,7 +6,7 @@ import { applicationStates, genders, reviewChecks, turnaroundDays, type ReviewCh
 import { formatUgx } from "@/features/events/event-time";
 import { formatKampalaDate, formatKampalaDateTime } from "@/lib/format/dates";
 import {
-  approve, downloadGlobalExport, getApplication, getApplicationDocument, getApplications, recommend, reject, returnToApplicant,
+  approve, downloadGlobalExport, getApplication, getApplications, recommend, reject, returnToApplicant,
   saveApplicationReview, sendBack,
 } from "./application-actions";
 
@@ -83,7 +83,8 @@ function ApplicationList({ listing, onOpen }: { listing: Listing; onOpen: (id: s
           {a.overdue && <span className="tag">Over {turnaroundDays} days</span>}
           {listing.queue === "decided"
             ? <>{a.decidedAt && formatKampalaDate(a.decidedAt)} by {a.decidedBy}{a.memberNumber && <> · {a.memberNumber}</>}</>
-            : a.submittedAt && <>Submitted {formatKampalaDate(a.submittedAt)} · {a.daysWaiting === 1 ? "1 day" : `${a.daysWaiting} days`} ago</>}
+            : a.waitingSince && <>{a.waitingSince === a.submittedAt ? "Submitted" : "Resubmitted"} {formatKampalaDate(a.waitingSince)} ·{" "}
+              {a.daysWaiting === 1 ? "1 day" : `${a.daysWaiting} days`} ago</>}
         </p>
       </div>
       <button onClick={() => onOpen(a.id)} aria-label={`Open ${a.name}'s application`}>Open</button>
@@ -265,12 +266,18 @@ function OpenDocument({ user, id, kind, label }: { user: User; id: string; kind:
     setBusy(true); setError("");
     const tab = window.open("", "_blank");
     try {
-      const r = await getApplicationDocument(await user.getIdToken(), id, kind);
-      if (!r.ok) { tab?.close(); setError(r.message); return; }
-      const bytes = Uint8Array.from(atob(r.value.base64), c => c.charCodeAt(0));
-      const url = URL.createObjectURL(new Blob([bytes], { type: r.value.contentType }));
+      const response = await fetch("/staff/application-document", {
+        method: "POST", headers: { Authorization: `Bearer ${await user.getIdToken()}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ id, kind }),
+      });
+      if (!response.ok) {
+        tab?.close();
+        setError((await response.json().catch(() => null))?.message ?? "Could not open the document. Try again.");
+        return;
+      }
+      const url = URL.createObjectURL(await response.blob());
       if (tab) tab.location.href = url;
-      else { const link = document.createElement("a"); link.href = url; link.download = r.value.name; link.click(); }
+      else { const link = document.createElement("a"); link.href = url; link.download = `${label}`; link.click(); }
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch { tab?.close(); setError("Could not open the document. Try again."); }
     finally { setBusy(false); }

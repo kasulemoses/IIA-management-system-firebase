@@ -64,7 +64,7 @@ test("Membership reviews, returns, recommends; Management approves after payment
   assert.deepEqual(detail.can, { review: true, decide: false, reject: false });
   assert.deepEqual(detail.documents.map(d => d.kind), ["photo", "academicCertificate", "refereeLetter"]);
   const file = await applicationDocument(officer.token, applicant.id, "academicCertificate");
-  assert.equal(Buffer.from(file.base64, "base64").toString().startsWith("%PDF"), true);
+  assert.equal(file.bytes.toString().startsWith("%PDF"), true);
   await assert.rejects(applicationDocument(officer.token, applicant.id, "../x"), /Choose a document/);
 
   // The checklist saves; recommending needs every tick; Management cannot review.
@@ -85,6 +85,8 @@ test("Membership reviews, returns, recommends; Management approves after payment
   const again = await submitApplication(applicant.token);
   assert.equal(again.invoiceNumber, applicant.invoiceNumber, "the same invoice is kept");
   assert.equal((await myApplication(applicant.token)).state, "submitted");
+  const resubmitted = await applicationDetail(officer.token, applicant.id);
+  assert.ok(resubmitted.waitingSince > resubmitted.submittedAt, "the 7 days restart from the corrected submission");
   await assert.rejects(returnApplication(officer.token, applicant.id + "x", "x"), /not available/);
 
   // Recommended → Management sends it back → recommended again.
@@ -135,7 +137,10 @@ test("Membership reviews, returns, recommends; Management approves after payment
   await rejectApplication(manager.token, second.id, "Experience could not be confirmed.");
   const declined = await myApplication(second.token);
   assert.deepEqual([declined.state, declined.rejectionReason], ["rejected", "Experience could not be confirmed."]);
-  assert.equal((await mailTo(second.email, "application.rejected")).length, 1);
+  const declinedMail = await mailTo(second.email, "application.rejected");
+  assert.equal(declinedMail.length, 1);
+  assert.match(declinedMail[0].get("message.text"), /invoice has been cancelled/);
+  assert.equal((await db.doc(`invoices/${second.invoiceNumber}`).get()).get("status"), "cancelled", "an unpaid invoice cannot be paid after a decline");
   await assert.rejects(saveApplication(second.token, completeFields()), /can no longer be changed/);
 
   // The overview counts waiting applications for each role.
@@ -146,7 +151,15 @@ test("Membership reviews, returns, recommends; Management approves after payment
   const managerView = await staffOverview(manager.token);
   assert.equal(managerView.members.applications.toReview, null);
   assert.equal(typeof managerView.members.applications.toDecide, "number");
-  await rejectApplication(manager.token, third.id, "Test clean-up");
+  // Declining after the fee was paid leaves the invoice paid and asks Finance to refund.
+  const paid = await recordPayment(finance.token, {
+    invoiceNumber: third.invoiceNumber, method: "bank", reference: "AR3-" + run, amountUgx: 500000, paidOn: today, notes: "",
+  });
+  await approvePayment(manager.token, paid.id);
+  await rejectApplication(manager.token, third.id, "Not eligible yet.");
+  assert.equal((await db.doc(`invoices/${third.invoiceNumber}`).get()).get("status"), "paid");
+  assert.equal((await mailTo(finance.email, "application.refund")).length, 1);
+  assert.match((await mailTo(third.email, "application.rejected"))[0].get("message.text"), /refunding your joining fee/);
 
   // The IIA Global file lists newly approved members once, then on request again.
   const first = await globalExportCsv(officer.token, false);

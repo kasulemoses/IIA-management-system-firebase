@@ -75,6 +75,8 @@ test("Membership reviews and Management approves an application; a returned appl
   const [tab] = await Promise.all([desk.waitForEvent("page"), page.getByRole("button", { name: "Open Highest academic certificate" }).click()]);
   await tab.waitForURL(/^blob:/);
   await tab.close();
+  const refused = await fetch(base + "/staff/application-document", { method: "POST", body: JSON.stringify({ id: "x", kind: "photo" }) });
+  assert.deepEqual([refused.status, (await refused.json()).message], [400, "Sign in to continue."], "documents need a staff sign-in");
   const recommendButton = page.getByRole("button", { name: "Recommend approval" });
   assert.equal(await recommendButton.isDisabled(), true);
   for (const box of await page.getByRole("region", { name: "Review" }).getByRole("checkbox").all()) await box.check();

@@ -1,7 +1,7 @@
 "use server";
 
 import {
-  applicationDetail, applicationDocument, approveApplication, globalExportCsv, listApplications, recommendApplication,
+  applicationDetail, approveApplication, globalExportCsv, listApplications, recommendApplication,
   rejectApplication, returnApplication, saveReview, sendBackToReview,
 } from "@/features/applications/review-service";
 import { result } from "@/lib/staff/result";
@@ -11,9 +11,6 @@ export async function getApplications(token: string, queue: string) {
 }
 export async function getApplication(token: string, id: string) {
   return result(applicationDetail(token, id));
-}
-export async function getApplicationDocument(token: string, id: string, kind: string) {
-  return result(applicationDocument(token, id, kind));
 }
 export async function saveApplicationReview(token: string, id: string, checks: unknown, note: string) {
   return result(saveReview(token, id, checks, note));

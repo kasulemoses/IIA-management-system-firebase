@@ -70,11 +70,13 @@ function summary(doc: DocumentSnapshot, now: Date) {
   const fields = fieldsOf(doc);
   const state = doc.get("state") as ApplicationState;
   const submittedAt = dateOf(doc.get("submittedAt"));
-  const waiting = submittedAt ? daysWaiting(submittedAt, now) : 0;
+  // The 7 days run from the latest complete submission: time the applicant spends correcting does not count.
+  const waitingSince = dateOf(doc.get("resubmittedAt")) ?? submittedAt;
+  const waiting = waitingSince ? daysWaiting(waitingSince, now) : 0;
   return {
     id: doc.id, state, name: fields.fullName, email: String(doc.get("email") ?? ""), category: categoryLabel(fields),
     employer: fields.employer, jobTitle: fields.jobTitle,
-    submittedAt: submittedAt?.toISOString() ?? null, queuedAt: iso(doc.get("queuedAt")),
+    submittedAt: submittedAt?.toISOString() ?? null, waitingSince: waitingSince?.toISOString() ?? null, queuedAt: iso(doc.get("queuedAt")),
     daysWaiting: waiting, overdue: (state === "submitted" || state === "recommended") && waiting > turnaroundDays,
     paid: doc.get("payment.status") === "paid", invoiceNumber: (doc.get("invoiceNumber") as string | undefined) ?? null,
     recommendedBy: who(doc.get("recommendedBy")), decidedBy: who(doc.get("decidedBy")), decidedAt: iso(doc.get("decidedAt")),
@@ -145,7 +147,11 @@ export async function applicationDetail(token: string, id: unknown) {
 }
 export type ApplicationDetail = Awaited<ReturnType<typeof applicationDetail>>;
 
-/** One uploaded document, for a reviewer to open. Files are at most 4 MB. */
+/**
+ * One uploaded document, for a reviewer to open. Files are at most 4 MB and
+ * are returned as raw bytes (base64 would push the largest past Vercel's
+ * 4.5 MB response limit).
+ */
 export async function applicationDocument(token: string, id: unknown, kind: unknown) {
   const { ctx } = await viewer(token);
   if (!isDocumentKind(kind)) throw new WorkflowError("Choose a document.");
@@ -153,7 +159,7 @@ export async function applicationDocument(token: string, id: unknown, kind: unkn
   const stored = doc.get(`documents.${kind}`) as { path: string; name: string; contentType: string } | undefined;
   if (!doc.exists || doc.get("state") === "draft" || !stored) throw new WorkflowError("This document is not available.");
   const [bytes] = await getStorage(ctx.app).bucket().file(stored.path).download();
-  return { name: stored.name, contentType: stored.contentType, base64: bytes.toString("base64") };
+  return { name: stored.name, contentType: stored.contentType, bytes };
 }
 
 /**
@@ -315,19 +321,40 @@ export async function approveApplication(token: string, id: unknown) {
   });
 }
 
-/** Management declines an application with a reason the applicant is emailed. */
+/**
+ * Management declines an application with a reason the applicant is emailed.
+ * An unpaid joining-fee invoice is cancelled so it cannot be paid; a fee
+ * already paid is left for Finance to refund, and the applicant is told.
+ */
 export async function rejectApplication(token: string, id: unknown, reason: unknown) {
   const note = readNote(reason, "the reason the applicant will see");
   await step(token, id, "members.approve", ["submitted", "recommended"], async (tx, ctx, doc) => {
     if (doc.get("state") === "recommended") requireSecondPerson(ctx, doc);
+    const invoiceNumber = doc.get("invoiceNumber") as string | undefined;
+    const invoiceRef = invoiceNumber ? ctx.db.doc(`invoices/${invoiceNumber}`) : null;
+    const invoice = invoiceRef ? await tx.get(invoiceRef) : null;
+    const feePaid = invoice?.get("status") === "paid";
+    const finance = feePaid ? await activeStaffEmails(tx, ctx.db, "financeOfficer") : [];
     const fields = fieldsOf(doc);
+    // Reads are done; writes follow.
+    for (const to of finance) {
+      queueMail(tx, ctx.db, {
+        to, category: "application.refund", subject: `Joining fee to refund: ${fields.fullName}`,
+        text: `${fields.fullName}'s membership application was not approved, but their joining fee on invoice ${invoiceNumber} was paid. Please arrange the refund.`,
+      });
+    }
+    if (invoice?.exists && invoice.get("status") === "unpaid") {
+      tx.update(invoiceRef!, { status: "cancelled", cancelledAt: FieldValue.serverTimestamp(), cancelledBy: ctx.actor, cancelReason: "Membership application not approved" });
+    }
     tx.update(doc.ref, {
       state: "rejected" satisfies ApplicationState, decisionReason: note,
       decidedBy: ctx.actor, decidedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
       history: FieldValue.arrayUnion(historyEntry("rejected", ctx.actor, note)),
     });
     recordActivity(tx, ctx.db, ctx.actor, {
-      area: "applications", action: "application.reject", target: doc.id, summary: `Did not approve ${fields.fullName}'s application: ${note}`,
+      area: "applications", action: "application.reject", target: doc.id,
+      summary: `Did not approve ${fields.fullName}'s application: ${note}` +
+        (feePaid ? ` (joining fee on invoice ${invoiceNumber} was paid and needs refunding)` : invoice?.exists ? ` (invoice ${invoiceNumber} cancelled)` : ""),
     });
     queueMail(tx, ctx.db, {
       to: String(doc.get("email")), category: "application.rejected", subject: "Your IIA Uganda membership application",
@@ -335,6 +362,7 @@ export async function rejectApplication(token: string, id: unknown, reason: unkn
         `Dear ${fields.fullName},`, "",
         "Thank you for applying for IIA Uganda membership. After review, we are unable to approve your application at this time, for the following reason:", "",
         note, "",
+        feePaid ? "The Finance office will contact you about refunding your joining fee." : "Your joining fee invoice has been cancelled, so no payment is due.",
         "If you have questions, please contact the Membership office.", "", "IIA Uganda",
       ].join("\n"),
     });
