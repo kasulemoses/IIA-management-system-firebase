@@ -10,6 +10,7 @@ import { WorkflowError } from "../../lib/staff/error.ts";
 import { parsePublicEvent, slugFormat } from "../events/public-event-record.ts";
 import type { MemberStatus } from "../members/model.ts";
 import { normaliseEmail, type PaymentStatus } from "../registrations/model.ts";
+import { historyForMember } from "../history/service.ts";
 import { mayResend, portalSignInUrl, type PortalDocument } from "./model.ts";
 import { requestView, type ProfileRequestView } from "./profile-service.ts";
 
@@ -85,6 +86,8 @@ export interface PortalView {
     email: string; phone: string; organisation: string;
   } | null;
   events: PortalEvent[];
+  /** Payments and past attendance brought over from the ERP and Hostalite. */
+  history: Awaited<ReturnType<typeof historyForMember>>;
   /** The member's latest name or email change request, if any. */
   request: ProfileRequestView | null;
 }
@@ -97,11 +100,12 @@ export async function memberPortal(token: string): Promise<PortalView> {
   const email = await memberIdentity(token);
   const db = getFirestore(adminApp());
   const member = await findMember(db, email);
-  if (!member) return { email, member: null, events: [], request: null };
+  if (!member) return { email, member: null, events: [], history: { payments: [], attendance: [] }, request: null };
 
-  const [events, request] = await Promise.all([
+  const [events, request, history] = await Promise.all([
     db.collection("publicEvents").orderBy("startsAt", "desc").limit(eventsShown).get(),
     db.doc(`profileRequests/${member.id}`).get(),
+    historyForMember(db, { globalId: member.get("globalId") || null, email }),
   ]);
   const entries = events.empty ? [] : await db.getAll(...events.docs.map(e => db.doc(`eventRegistrations/${e.id}/entries/${sha256(email)}`)));
   const mine = events.docs.flatMap((doc, i) => {
@@ -124,6 +128,7 @@ export async function memberPortal(token: string): Promise<PortalView> {
       paidThrough: member.get("paidThrough") || null, email, phone: text("phone"), organisation: text("organisation"),
     },
     events: mine,
+    history,
     request: request.exists ? requestView(request) : null,
   };
 }

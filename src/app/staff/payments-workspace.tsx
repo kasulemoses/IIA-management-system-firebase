@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "firebase/auth";
+import { HistoryImportPanel } from "./history-import-panel";
 import { formatUgx } from "@/features/events/event-time";
 import { invoiceStatusLabels } from "@/features/invoices/model";
 import { decisionLabels, paymentFlags, paymentLimits, paymentMethods, type PaymentMethod } from "@/features/payments/model";
@@ -53,6 +54,7 @@ export function PaymentsWorkspace({ user }: { user: User }) {
           {p.rejectionReason && <p className="text-sm">Reason: {p.rejectionReason}</p>}
         </li>)}</ul>
     </section>}
+    {overview?.canRecord && <HistoryImportPanel user={user} kind="payments" />}
   </>;
 }
 

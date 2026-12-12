@@ -165,9 +165,12 @@ Phase 2 is planned in four slices:
   - **Assumed:** members sign in with the email held in the register. A member without one, or with an outdated one, asks IIA Uganda to update it.
   - **Assumed:** event registrations are matched to the member by email address.
   - **Still to come:** profile updates (slice 3), payment history from the ERP (slice 4), and renewals, digital card and good-standing letters in Phase 3.
-- Slice 3 (this change): profile updates from the portal.
+- Slice 3 (PR #10): profile updates from the portal.
   - Phone and organisation change at once.
   - Name and email go to the Membership officer, a new email being confirmed from its inbox first.
   - Each applied change is kept in a history, staff decisions are in the activity log, and the member is emailed the outcome.
   - **Assumed:** the requester and the Membership officer count as the two people for these corrections (§1), so no further approval is needed.
-
+- Slice 4 (this change): history from the old systems (§7). Finance imports EMiCros ERP payment history and Membership imports Hostalite past event attendance, each with a preview, problem rows listed, and safe re-imports. Members see their payment history and past events in the portal. This completes Phase 2.
+  - **Assumed:** imported history is a record only. It does not mark current invoices paid, change membership status or paid-through dates, or award CPD (CPD records belong to Phase 6).
+  - **Assumed:** a Global ID links a row to a member before an email does.
+  - **Open:** the exact export layouts from EMiCros ERP and Hostalite. The importers expect the columns listed in the README; a sample export from each would confirm the mapping.

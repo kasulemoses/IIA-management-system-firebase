@@ -97,7 +97,7 @@ test("members update contact details at once, and name and email changes wait fo
   await approveProfileRequest(officer.token, memberId);
   assert.equal((await db.doc(`memberEmails/${sha256(email)}`).get()).exists, false, "the old sign-in link is released");
   assert.equal((await db.doc(`memberEmails/${sha256(newEmail)}`).get()).get("memberId"), memberId);
-  assert.deepEqual(await memberPortal(token), { email, member: null, events: [], request: null }, "the old address no longer opens the record");
+  assert.deepEqual(await memberPortal(token), { email, member: null, events: [], history: { payments: [], attendance: [] }, request: null }, "the old address no longer opens the record");
   assert.ok((await mailTo(email, "portal.profileDecision")).some(t => t.includes(`now holds ${newEmail}`)), "the old address is told");
   const newToken = await memberSignIn(newEmail);
   assert.equal((await memberPortal(newToken)).member.email, newEmail);

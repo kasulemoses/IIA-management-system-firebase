@@ -171,7 +171,7 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
       If you are a member, IIA Uganda may hold a different email address for you. Contact IIA Uganda to update it.</p>
   </>;
 
-  const { member, events, request } = portal;
+  const { member, events, history, request } = portal;
   const state = standing[member.status];
   const changed = (message: string) => { setSaved(message); setAttempt(a => a + 1); };
   const openRequest = request?.state === "awaitingEmail" || request?.state === "pendingReview";
@@ -212,6 +212,8 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
         ? <p className="mt-2">You have no event registrations under {member.email}. Registrations made with a different email address do not appear here.</p>
         : <ul className="mt-4 grid gap-3">{events.map(e => <MyEvent key={e.slug} user={user} event={e} />)}</ul>}
     </section>
+
+    <HistorySections history={history} />
   </>;
 }
 
@@ -241,4 +243,41 @@ function MyEvent({ user, event }: { user: User; event: Portal["events"][number] 
     </div>
     {error && <p role="alert" className="mt-2 font-semibold text-orange-800">{error}</p>}
   </li>;
+}
+
+const day = (value: string) => formatKampalaDate(value + "T12:00:00+03:00");
+
+/** Records brought over from the ERP and the Hostalite events app, shown only when there are some. */
+function HistorySections({ history }: { history: Portal["history"] }) {
+  const { payments, attendance } = history;
+  return <>
+    {payments.length > 0 && <section aria-labelledby="payments-heading" className="mt-8">
+      <h2 id="payments-heading" className="text-xl font-semibold">Payment history</h2>
+      <p className="mt-1 text-sm text-slate-600">Payments recorded in IIA Uganda&apos;s finance system before this portal.</p>
+      <ul className="mt-4 divide-y divide-slate-200 rounded-lg border border-slate-300 bg-white" aria-label="Payment history">
+        {payments.map(p => <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-3">
+          <span className="min-w-0 break-words">
+            <span className="font-semibold">{p.purpose}{p.period && <> · {p.period}</>}</span>
+            <span className="block text-sm text-slate-600">{day(p.paidOn)}{p.method && <> · {p.method}</>} · ref. {p.reference}</span>
+          </span>
+          <span className="font-semibold tabular-nums">{formatUgx(p.amountUgx)}</span>
+        </li>)}
+      </ul>
+    </section>}
+
+    {attendance.length > 0 && <section aria-labelledby="past-heading" className="mt-8">
+      <h2 id="past-heading" className="text-xl font-semibold">Past events</h2>
+      <p className="mt-1 text-sm text-slate-600">Events recorded in the previous events system.</p>
+      <ul className="mt-4 divide-y divide-slate-200 rounded-lg border border-slate-300 bg-white" aria-label="Past events">
+        {attendance.map(a => <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-3">
+          <span className="min-w-0 break-words">
+            <span className="font-semibold">{a.eventTitle}</span>
+            <span className="block text-sm text-slate-600">{day(a.eventDate)}</span>
+          </span>
+          <span className="text-sm">{a.attended === true ? "Attended" : a.attended === false ? "Did not attend" : "Registered"}
+            {a.cpdHours !== null && a.attended !== false && <> · {a.cpdHours} CPD hours</>}</span>
+        </li>)}
+      </ul>
+    </section>}
+  </>;
 }
