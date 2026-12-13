@@ -34,7 +34,7 @@ Status legend: **Confirmed** = answered in the questionnaire. **Assumed** = our 
 | Annual conference | 1,500,000 member / 1,600,000 non-member | Yes |
 | Training / CPD | Varies per event | Yes |
 | Webinars | Sometimes free | Yes |
-| Letter of good standing | Required; fee Open | Yes |
+| Letter of good standing | Required; free (confirmed in Phase 5) | Yes |
 | Donations | Include | Yes |
 | Exam fees | Not collected locally | No |
 
@@ -244,4 +244,4 @@ Phase 5 is planned in four slices:
   - **Assumed:** a letter is valid until the member's paid-through date, and holder details are fixed when it is issued. Suspending or cancelling the member withdraws their letters.
   - **Assumed:** asking again for the same addressee reopens the existing letter rather than numbering a new one.
   - **Assumed:** the signatory defaults to "Membership Office" and is set with `IIA_LETTER_SIGNATORY_NAME` and `IIA_LETTER_SIGNATORY_TITLE`. No signature image or stamp.
-  - **Open:** the letter fee (§2 marks it Open). Letters are free until it is decided.
+  - **Confirmed:** letters of good standing are free.
