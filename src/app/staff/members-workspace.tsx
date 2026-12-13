@@ -2,11 +2,13 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "firebase/auth";
+import { HistoryImportPanel } from "./history-import-panel";
 import { memberStatuses, sources } from "@/features/members/model";
 import { formatKampalaDate, formatKampalaDateTime } from "@/lib/format/dates";
 import { getExceptions, importHistory, memberPage } from "./member-actions";
 import { ImportPanel } from "./import-panel";
 import { MemberReview, type ReviewOverview } from "./member-review";
+import { ProfileRequests } from "./profile-requests";
 
 type Page = Extract<Awaited<ReturnType<typeof memberPage>>, { ok: true }>["value"];
 type History = Extract<Awaited<ReturnType<typeof importHistory>>, { ok: true }>["value"];
@@ -43,7 +45,9 @@ export function MembersWorkspace({ user }: { user: User }) {
     {!overview && !error && <p role="status">Loading…</p>}
     {overview?.canCorrect && <ImportPanel user={user} onImported={changed} />}
     {overview && <MemberReview user={user} overview={overview} onChanged={changed} />}
+    {overview && <ProfileRequests user={user} refresh={refresh} onChanged={changed} />}
     {overview && <Register key={refresh} user={user} />}
+    {overview?.canCorrect && <HistoryImportPanel user={user} kind="attendance" />}
     {history.length > 0 && <section className="mt-6" aria-labelledby="history-heading">
       <h2 id="history-heading">Recent imports</h2>
       <ul className="panel divide-y divide-slate-200">{history.map(b => <li key={b.id} className="break-words py-3 first:pt-0 last:pb-0">

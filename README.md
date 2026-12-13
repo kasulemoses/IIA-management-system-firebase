@@ -143,6 +143,21 @@ Hired check-in companies and volunteers (§1, 6–10 per event) should be given 
 
 Registrations made before tickets existed have no ticket link or search keys. There are no such registrations in production yet.
 
+## Staff overview
+
+Staff open on **Overview** (questionnaire §11). Each section appears only for roles allowed to see it, and figures are read when the page opens (**Refresh** reloads them).
+
+| Section | Shown to (permission) | What it shows |
+| --- | --- | --- |
+| Membership | Membership officer, Management (`members.manage`, `members.approve`) | Members by status; active members whose paid-through date falls within 60 days; import rows to review and profile changes (Membership), corrections awaiting approval (Management) |
+| Payments and income | Finance, Management (`payments.*`, `finance.read`) | Payments awaiting approval and how many are flagged. With `finance.read`: income confirmed today, this month and this calendar year, and this year by category and payment method |
+| Upcoming events | Registrations readers (`registrations.read`) | The next 8 published events with registrations and places left |
+| Recent activity | Administrators, Management (`activity.read`) | The latest 8 activity log entries |
+
+Check-in staff and website editors have no overview and open on their own workspace. Each section has a button into the workspace where the work is done.
+
+Income is counted when Management approves a payment: the approval adds the amount to `incomeDays/{YYYY-MM-DD}` (Kampala date) by category and method in the same transaction as the receipt, so the overview reads at most one document per day of the year. Receipts now record their income `category`. Imported ERP history is not counted as income.
+
 ## Event reports
 
 In the staff **Registrations** workspace, each event has a **Report** view and an attendee list download. Anyone with `registrations.read` can open them: events officers, finance and management. The report is worked out from the registrations when it is opened, so it is always current:
@@ -197,7 +212,7 @@ The integration suite signs in disposable users on the real local Auth and Fires
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3108. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register and the member portal with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3111. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports and the staff overview with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
 
 ```sh
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:browser"
@@ -254,12 +269,49 @@ Members sign in at `/portal` with their email address, with no password:
 2. The link opens `/portal` and signs in. The one-time code is removed from the address bar straight away. If the link is opened on another device or browser, the member confirms the address it was sent to first. Used or expired links ask for a new one.
 3. The portal shows **membership status first** (§6.1), then their details (Global ID, category, contact details, paid-through date) and their event registrations. **Ticket**, **Invoice** and **Receipt** issue a fresh private link to that document; earlier links keep working.
 
-Only a verified email is accepted, and the member record's email must still match the link. Registrations appear only if they were made with the same email as the register. A signed-in address with no member record sees *No membership found*. Members cannot change their details yet; that is Phase 2 slice 3.
+Only a verified email is accepted, and the member record's email must still match the link. Registrations appear only if they were made with the same email as the register. A signed-in address with no member record sees *No membership found*.
+
+**Updating details.** **Edit details** in the portal lets members change:
+- **Phone and organisation:** saved at once.
+- **Name and email:** sent to the Membership officer first, because the name is printed on certificates and the email is the member's sign-in.
+  - A new email must be confirmed from its inbox first. The link works for 24 hours.
+  - The request then appears under **Profile change requests** in the staff Members workspace. The Membership officer (`members.manage`) approves it or turns it down with a reason the member sees. Management can see the list but not decide.
+  - Approval updates the register and its search, and moves the member's sign-in link to the new email. Both the old and new addresses are emailed.
+  - Nobody reviews a change to their own record. A member has one name or email request open at a time and can withdraw it.
+
+Category, status, Global ID and paid-through date stay with IIA Uganda. Every applied change is kept in `members/{id}/history`, and staff decisions are in the activity log. A later import row that differs from an updated record is set aside for review, never overwritten.
+
+| Collection | Holds |
+| --- | --- |
+| `profileRequests/{memberId}` | The member's latest name or email request: changes, state, confirmation, decision |
+| `members/{id}/history/{id}` | Each applied change, who made it and when |
 
 Production set-up in the Firebase console:
 - Enable **Email link (passwordless sign-in)** under Authentication → Sign-in method.
 - Add the site's domain to **Authorized domains**.
 - Set `SITE_URL` so links point to the site, and send the `mail` outbox (see *Event registration and invoices*).
+
+## Payment and attendance history
+
+History from the old systems (§7) is imported from CSV exports. It is a record of what happened: it never marks a current invoice paid or changes a member's status.
+
+| Import | Where | Who | Required columns | Optional columns |
+| --- | --- | --- | --- | --- |
+| EMiCros ERP payments | Staff → Payments | Finance officer (`payments.record`) | `erp_reference`, `paid_on`, `amount_ugx`, `purpose` | `global_member_id`, `email`, `payer_name`, `method`, `period`, `notes` |
+| Hostalite past attendance | Staff → Members | Membership officer (`members.manage`) | `event_title`, `event_date`, `full_name` | `email`, `global_member_id`, `organisation`, `attended` (yes/no/blank), `cpd_hours` |
+
+- **Preview first:** the preview changes nothing. It counts new rows, rows already imported, rows with problems (each listed with its reasons) and rows not yet linked to a member. Dates are `YYYY-MM-DD`; amounts are whole shillings (`150,000` and `UGX 150000` are accepted). Up to 5,000 rows and 2 MiB per file.
+- **Import once:** each ERP reference, and each person at each event (by event title and date, then email, Global ID or name), is stored once. Importing the same file again adds nothing. A row that differs from what was imported before is reported, never overwritten. Rows with problems are skipped; fix them in the export and import the file again.
+- **Resumable:** imports run in chunks of 250 and resume from where they stopped if interrupted.
+- **Linking to members:** a row with a Global ID belongs to the member with that Global ID; a row without one is matched by email. Rows that match nobody yet are still kept and appear in the member's portal once that member is in the register.
+- **Portal:** members see **Payment history** and **Past events** under their events, shown only when there is something to show.
+- Each completed import is in the activity log.
+
+| Collection | Holds |
+| --- | --- |
+| `erpPayments/{sha256(reference)}` | One ERP payment, with `globalId` / `matchEmail` for linking |
+| `pastAttendance/{sha256(event, date, person)}` | One person's attendance at a past event |
+| `historyImports/{sha256(kind, file)}` | Import progress and totals |
 
 ## Migration profiling
 

@@ -2,6 +2,8 @@
 
 import { memberPortal, openMyDocument, requestSignInLink } from "@/features/portal/service";
 import type { PortalDocument } from "@/features/portal/model";
+import { confirmEmailChange, updateMyProfile, withdrawMyRequest } from "@/features/portal/profile-service";
+import type { ProfileFields } from "@/features/portal/profile-model";
 import { result } from "@/lib/staff/result";
 
 export async function sendSignInLink(email: string) {
@@ -12,4 +14,13 @@ export async function getMyPortal(token: string) {
 }
 export async function openDocument(token: string, kind: PortalDocument, slug: string) {
   return result(openMyDocument(token, kind, slug));
+}
+export async function saveProfile(token: string, fields: ProfileFields) {
+  return result(updateMyProfile(token, fields));
+}
+export async function withdrawRequest(token: string) {
+  return result(withdrawMyRequest(token));
+}
+export async function confirmNewEmail(confirmToken: string) {
+  return result(confirmEmailChange(confirmToken));
 }

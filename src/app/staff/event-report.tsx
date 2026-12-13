@@ -2,16 +2,14 @@
 
 import { useEffect, useState } from "react";
 import type { User } from "firebase/auth";
-import { formatEventSchedule, formatUgx } from "@/features/events/event-time";
+import { formatEventSchedule } from "@/features/events/event-time";
 import { paymentMethods } from "@/features/payments/model";
 import { formatKampalaDateTime } from "@/lib/format/dates";
 import { getEventReport } from "./registration-actions";
+import { Table, Tile, money, number } from "./report-parts";
 
 type View = Extract<Awaited<ReturnType<typeof getEventReport>>, { ok: true }>["value"];
 
-const number = (value: number) => value.toLocaleString("en-UG");
-/** Report totals say "UGX 0" rather than the ticket wording "Free". */
-const money = (amount: number) => amount === 0 ? "UGX 0" : formatUgx(amount);
 const share = (part: number, whole: number) => whole ? ` (${Math.round(part / whole * 100)}%)` : "";
 
 export function EventReportPanel({ user, slug }: { user: User; slug: string }) {
@@ -87,21 +85,4 @@ export function EventReportPanel({ user, slug }: { user: User; slug: string }) {
       </section>
     </>}
   </section>;
-}
-
-function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
-  return <div className="report-tile">
-    <dt>{label}</dt>
-    <dd className="report-value">{value}</dd>
-    {note && <dd className="report-note">{note}</dd>}
-  </div>;
-}
-
-function Table({ caption, head, rows, hideCaption = false }: { caption: string; head: string[]; rows: string[][]; hideCaption?: boolean }) {
-  return <table className="report-table">
-    <caption className={hideCaption ? "sr-only" : ""}>{caption}</caption>
-    <thead><tr>{head.map((h, i) => <th key={h} scope="col" className={i ? "num" : ""}>{h}</th>)}</tr></thead>
-    <tbody>{rows.map((row, r) => <tr key={r}>{row.map((cell, i) =>
-      i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i} className="num">{cell}</td>)}</tr>)}</tbody>
-  </table>;
 }

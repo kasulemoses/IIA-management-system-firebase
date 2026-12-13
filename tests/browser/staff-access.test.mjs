@@ -32,12 +32,14 @@ test("administrator gives, delegates and removes staff access in the browser", {
 
   // An events officer sees no staff administration.
   await signInAs(page, base, officer, password);
+  await page.getByRole("button", { name: "Events", exact: true }).click();
   await page.getByRole("heading", { name: "Event workspace" }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Staff access" }).count(), 0);
   await page.getByRole("button", { name: "Sign out" }).click();
 
   // The administrator lands on staff access.
   await signInAs(page, base, admin, password);
+  await page.getByRole("button", { name: "Staff access", exact: true }).click();
   await page.getByRole("heading", { name: "Staff access" }).waitFor();
 
   // Invalid date: a past end date is refused by the server.

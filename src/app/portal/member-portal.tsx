@@ -11,7 +11,8 @@ import { memberStatuses } from "@/features/members/model";
 import { standing, type PortalDocument } from "@/features/portal/model";
 import { paymentLabels } from "@/features/registrations/model";
 import { formatKampalaDate } from "@/lib/format/dates";
-import { getMyPortal, openDocument, sendSignInLink } from "./actions";
+import { confirmNewEmail, getMyPortal, openDocument, sendSignInLink } from "./actions";
+import { ProfileEditor, RequestBanner } from "./profile-editor";
 
 interface Config { projectId: string; apiKey: string; emulator?: string }
 type Portal = Extract<Awaited<ReturnType<typeof getMyPortal>>, { ok: true }>["value"];
@@ -40,11 +41,22 @@ export function MemberPortal({ config }: { config: Config }) {
   // `link` is a sign-in link opened on a device that does not know which address it was sent to.
   const [session, setSession] = useState<{ auth: Auth; user: User | null; link: string | null }>();
   const [notice, setNotice] = useState("");
+  const [confirmation, setConfirmation] = useState<{ ok: boolean; text: string }>();
 
   useEffect(() => {
     const auth = memberAuth(config);
     const href = window.location.href;
     let link: string | null = null;
+    const confirmToken = new URL(href).searchParams.get("confirmEmail");
+    if (confirmToken) {
+      // The confirmation code is single-use; keep it out of the address bar and history.
+      window.history.replaceState(null, "", "/portal");
+      void confirmNewEmail(confirmToken)
+        .then(r => setConfirmation(r.ok
+          ? { ok: true, text: `${r.value.email} is confirmed. The Membership officer will review the change and email you the outcome.` }
+          : { ok: false, text: r.message }))
+        .catch(() => setConfirmation({ ok: false, text: "Could not confirm the new email. Open the link again." }));
+    }
     if (isSignInWithEmailLink(auth, href)) {
       // Remove the one-time code from the address bar and history straight away.
       window.history.replaceState(null, "", "/portal");
@@ -58,11 +70,14 @@ export function MemberPortal({ config }: { config: Config }) {
     return onAuthStateChanged(auth, user => setSession(prev => ({ auth, user, link: user ? null : prev?.link ?? link })));
   }, [config]);
 
-  if (!session) return <p role="status">Opening the member portal…</p>;
-  if (session.user) return <PortalHome user={session.user} onSignOut={() => void signOut(session.auth)} />;
-  if (session.link) return <ConfirmEmail auth={session.auth} link={session.link}
-    onFailed={message => { setSession({ ...session, link: null }); setNotice(message); }} />;
-  return <RequestLink key={notice} notice={notice} />;
+  const banner = confirmation && <p role={confirmation.ok ? "status" : "alert"}
+    className={`mb-6 rounded-xl border p-4 font-semibold ${confirmation.ok ? "border-brand-700 bg-white text-brand-900" : "border-amber-300 bg-amber-50 text-amber-900"}`}>
+    {confirmation.text}</p>;
+  if (!session) return <>{banner}<p role="status">Opening the member portal…</p></>;
+  if (session.user) return <>{banner}<PortalHome user={session.user} onSignOut={() => void signOut(session.auth)} /></>;
+  if (session.link) return <>{banner}<ConfirmEmail auth={session.auth} link={session.link}
+    onFailed={message => { setSession({ ...session, link: null }); setNotice(message); }} /></>;
+  return <>{banner}<RequestLink key={notice} notice={notice} /></>;
 }
 
 function RequestLink({ notice }: { notice: string }) {
@@ -135,6 +150,7 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
   const [portal, setPortal] = useState<Portal>();
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [saved, setSaved] = useState("");
 
   useEffect(() => {
     let current = true;
@@ -158,12 +174,16 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
       If you are a member, IIA Uganda may hold a different email address for you. Contact IIA Uganda to update it.</p>
   </>;
 
-  const { member, events } = portal;
+  const { member, events, history, request } = portal;
   const state = standing[member.status];
+  const changed = (message: string) => { setSaved(message); setAttempt(a => a + 1); };
+  const openRequest = request?.state === "awaitingEmail" || request?.state === "pendingReview";
   return <>
     {bar}
     <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">Member portal</p>
     <h1 className="mt-1 break-words text-3xl font-semibold tracking-tight">{member.name || "Your membership"}</h1>
+    {saved && <p role="status" className="mt-4 rounded-xl border border-brand-700 bg-white p-4 font-semibold text-brand-900">{saved}</p>}
+    {request && <RequestBanner key={request.state + request.requestedAt} user={user} request={request} onChanged={changed} />}
 
     <section aria-labelledby="status-heading" className={`portal-status ${state.tone} mt-6`}>
       <h2 id="status-heading" className="text-sm font-semibold uppercase tracking-wide">Membership status</h2>
@@ -187,7 +207,7 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
           <dd className="mt-0.5 break-words font-medium text-slate-900">{value}</dd>
         </div>)}
       </dl>
-      <p className="mt-6 border-t border-slate-100 pt-4 text-sm text-slate-600">Something wrong? Contact IIA Uganda to correct it. Updating your own details here is coming soon.</p>
+      <ProfileEditor key={attempt} user={user} member={member} hasOpenRequest={openRequest} onSaved={changed} />
     </section>
 
     <section aria-labelledby="events-heading" className="mt-8">
@@ -196,6 +216,8 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
         ? <p className="card mt-3 p-6 text-slate-600">You have no event registrations under {member.email}. Registrations made with a different email address do not appear here.</p>
         : <ul className="mt-4 grid gap-3">{events.map(e => <MyEvent key={e.slug} user={user} event={e} />)}</ul>}
     </section>
+
+    <HistorySections history={history} />
   </>;
 }
 
@@ -225,4 +247,41 @@ function MyEvent({ user, event }: { user: User; event: Portal["events"][number] 
     </div>
     {error && <p role="alert" className="mt-2 font-semibold text-red-700">{error}</p>}
   </li>;
+}
+
+const day = (value: string) => formatKampalaDate(value + "T12:00:00+03:00");
+
+/** Records brought over from the ERP and the Hostalite events app, shown only when there are some. */
+function HistorySections({ history }: { history: Portal["history"] }) {
+  const { payments, attendance } = history;
+  return <>
+    {payments.length > 0 && <section aria-labelledby="payments-heading" className="mt-8">
+      <h2 id="payments-heading" className="text-xl font-semibold">Payment history</h2>
+      <p className="mt-1 text-sm text-slate-600">Payments recorded in IIA Uganda&apos;s finance system before this portal.</p>
+      <ul className="mt-4 card divide-y divide-slate-100" aria-label="Payment history">
+        {payments.map(p => <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-3">
+          <span className="min-w-0 break-words">
+            <span className="font-semibold">{p.purpose}{p.period && <> · {p.period}</>}</span>
+            <span className="block text-sm text-slate-600">{day(p.paidOn)}{p.method && <> · {p.method}</>} · ref. {p.reference}</span>
+          </span>
+          <span className="font-semibold tabular-nums">{formatUgx(p.amountUgx)}</span>
+        </li>)}
+      </ul>
+    </section>}
+
+    {attendance.length > 0 && <section aria-labelledby="past-heading" className="mt-8">
+      <h2 id="past-heading" className="text-xl font-semibold">Past events</h2>
+      <p className="mt-1 text-sm text-slate-600">Events recorded in the previous events system.</p>
+      <ul className="mt-4 card divide-y divide-slate-100" aria-label="Past events">
+        {attendance.map(a => <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-3">
+          <span className="min-w-0 break-words">
+            <span className="font-semibold">{a.eventTitle}</span>
+            <span className="block text-sm text-slate-600">{day(a.eventDate)}</span>
+          </span>
+          <span className="text-sm">{a.attended === true ? "Attended" : a.attended === false ? "Did not attend" : "Registered"}
+            {a.cpdHours !== null && a.attended !== false && <> · {a.cpdHours} CPD hours</>}</span>
+        </li>)}
+      </ul>
+    </section>}
+  </>;
 }

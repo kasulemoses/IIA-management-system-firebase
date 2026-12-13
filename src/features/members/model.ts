@@ -79,8 +79,8 @@ export const issueLabels: Record<string, string> = {
   outside_preview: "Not in the reviewed preview",
 };
 
-const emailFormat = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const phoneFormat = /^\+?[0-9 ()-]{7,30}$/;
+export const emailFormat = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const phoneFormat = /^\+?[0-9 ()-]{7,30}$/;
 
 function isDate(value: string) {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z")) &&
