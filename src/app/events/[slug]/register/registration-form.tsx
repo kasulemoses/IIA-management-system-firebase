@@ -47,6 +47,8 @@ export function RegistrationForm({ slug, format, tickets }: { slug: string; form
           We have also sent the invoice link to your email.</p>
         <a className="mt-5 inline-block rounded bg-teal-900 px-4 py-2 font-semibold text-white" href={result.invoicePath}>View and print your invoice</a>
       </> : <p className="mt-3">No payment is needed for this ticket. A confirmation has been sent to your email.</p>}
+      <p className="mt-5">Show your ticket&apos;s QR code at the registration desk on the day. The ticket link is in your email too.</p>
+      <a className="mt-3 inline-block rounded border border-teal-900 px-4 py-2 font-semibold text-teal-900" href={result.ticketPath}>View your ticket</a>
     </section>
   );
 

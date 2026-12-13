@@ -76,7 +76,7 @@ function EventRegistrations({ user, event, onBack }: { user: User; event: Events
           {r.attendee.memberNumber && <p className="text-sm text-stone-600">Member {r.attendee.memberNumber}{r.memberVerified && " · verified"}</p>}
         </div>
         <div className="text-sm sm:text-right">
-          <p><span className="tag">{paymentLabels[r.paymentStatus]}</span></p>
+          <p><span className="tag">{paymentLabels[r.paymentStatus]}</span>{r.checkedInAt && <span className="tag">Checked in</span>}</p>
           <p>{r.ticketName} · {formatUgx(r.amountUgx)}</p>
           {r.invoiceNumber && <p className="font-mono">{r.invoiceNumber}</p>}
           <p className="text-stone-600">{formatKampalaDateTime(r.registeredAt)}</p>

@@ -7,6 +7,7 @@ import { siteUrl } from "../../lib/site-url.ts";
 import { staffContext } from "../../lib/staff/context.ts";
 import { WorkflowError } from "../../lib/staff/error.ts";
 import { requirePermission } from "../access/model.ts";
+import { searchKeys } from "../check-in/model.ts";
 import { readStaffRecord } from "../access/store.ts";
 import { formatEventSchedule, formatUgx } from "../events/event-time.ts";
 import { parsePublicEvent, slugFormat } from "../events/public-event-record.ts";
@@ -40,6 +41,8 @@ export interface RegistrationResult {
   invoiceNumber: string | null;
   /** Path of the private invoice page, shown once and emailed to the participant. */
   invoicePath: string | null;
+  /** Path of the private ticket page with the check-in QR code, also emailed. */
+  ticketPath: string;
 }
 
 /** What the public registration page needs before showing the form. */
@@ -58,7 +61,7 @@ export async function registrationAvailability(slug: string) {
 /**
  * Registers one participant and, for a paid ticket, issues an invoice. One
  * transaction checks the published event, capacity, duplicate email and
- * membership, then writes the registration, invoice, counters and emails.
+ * membership, then writes the registration, ticket, invoice, counters and emails.
  * Places are held without payment, as IIA Uganda requested (§9.5–9.6).
  */
 export async function registerForEvent(slug: string, input: RegistrationInput): Promise<RegistrationResult> {
@@ -121,10 +124,16 @@ export async function registerForEvent(slug: string, input: RegistrationInput): 
       tx.create(db.doc(`invoiceAccess/${sha256(token)}`), { invoiceNumber });
     }
 
+    // Every participant gets a ticket, paid or not: the desk sees the payment status at check-in.
+    const ticketToken = randomBytes(24).toString("base64url");
+    const ticketPath = `/tickets/${ticketToken}`;
+    tx.create(db.doc(`ticketAccess/${sha256(ticketToken)}`), { eventSlug: slug, registrationId: registrationRef.id });
+
     const paymentStatus: PaymentStatus = paid ? "unpaid" : "notRequired";
     tx.create(registrationRef, {
       eventSlug: slug, eventTitle: event.title, ticket, attendee, memberId,
       payment: { status: paymentStatus, amountUgx: ticket.priceUgx }, invoiceNumber,
+      search: searchKeys(attendee, invoiceNumber), checkedIn: false, checkIn: null,
       createdAt: FieldValue.serverTimestamp(),
     });
     tx.set(statsRef, { registered: registered + 1, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
@@ -139,6 +148,7 @@ export async function registerForEvent(slug: string, input: RegistrationInput): 
         `Ticket: ${ticket.name} (${formatUgx(ticket.priceUgx)})`,
         ...(invoiceNumber ? ["", `Your invoice ${invoiceNumber} is available at ${siteUrl()}${invoicePath}`,
           "Your place is held. Please quote the invoice number when you pay."] : ["", "No payment is needed for this ticket."]),
+        "", `Your ticket, with the QR code to show at check-in, is at ${siteUrl()}${ticketPath}`,
         "", "IIA Uganda",
       ].join("\n"),
     });
@@ -153,7 +163,7 @@ export async function registerForEvent(slug: string, input: RegistrationInput): 
       });
     }
 
-    return { eventTitle: event.title, ticketName: ticket.name, amountUgx: ticket.priceUgx, paymentStatus, invoiceNumber, invoicePath };
+    return { eventTitle: event.title, ticketName: ticket.name, amountUgx: ticket.priceUgx, paymentStatus, invoiceNumber, invoicePath, ticketPath };
   });
 }
 
@@ -187,6 +197,7 @@ export interface RegistrationSummary {
   invoiceNumber: string | null;
   memberVerified: boolean;
   registeredAt: string;
+  checkedInAt: string | null;
 }
 
 function summarise(doc: DocumentSnapshot): RegistrationSummary {
@@ -199,6 +210,7 @@ function summarise(doc: DocumentSnapshot): RegistrationSummary {
     invoiceNumber: doc.get("invoiceNumber") ?? null,
     memberVerified: Boolean(doc.get("memberId")),
     registeredAt: (adminDate(doc.get("createdAt")) ?? new Date()).toISOString(),
+    checkedInAt: adminDate(doc.get("checkIn.at"))?.toISOString() ?? null,
   };
 }
 

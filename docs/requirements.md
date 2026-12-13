@@ -141,5 +141,9 @@ Moved to the first feature that needs it: the two-person approval (maker–check
 
 - Slice 1 (PR #2): event details, member and non-member tickets, capacity, CPD hours.
 - Slice 2 (PR #3): registration with pay-later invoices, staff registrations list.
-- Slice 3 (this change): Finance payment confirmation with two-person approval, flags for problem payments, receipts. This completes the two-person approval workflow deferred from Phase 0.
+- Slice 3 (PR #4): Finance payment confirmation with two-person approval, flags for problem payments, receipts. This completes the two-person approval workflow deferred from Phase 0.
+- Slice 4 (this change): QR tickets for every registration and multi-desk check-in. It covers a scan-only role, handheld and camera scanning, one admission per ticket, search by name, phone or invoice, live counts and undo.
+  - **Assumed:** unpaid participants are admitted only by an events officer.
+  - **Assumed:** check-in opens a day before the event and closes a day after it ends.
+  - **Still open:** walk-ins, offline check-in for venues without internet, and per-session check-in for multi-day events (§9).
 
