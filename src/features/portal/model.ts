@@ -8,7 +8,7 @@ export const standing: Record<MemberStatus, { title: string; detail: string; ton
   active: { title: "Active", detail: "You are in good standing and receive member prices at IIA Uganda events.", tone: "good" },
   expired: {
     title: "Expired",
-    detail: "Your membership needs renewing. Member prices and good-standing letters are available again once it is renewed. Contact IIA Uganda to renew.",
+    detail: "Your membership needs renewing. Member prices and good-standing letters are available again once it is renewed.",
     tone: "warning",
   },
   suspended: { title: "Suspended", detail: "Your membership is suspended. Contact IIA Uganda for details.", tone: "stop" },
