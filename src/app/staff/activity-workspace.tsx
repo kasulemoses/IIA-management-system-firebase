@@ -6,7 +6,7 @@ import { formatKampalaDateTime } from "@/lib/format/dates";
 import { getActivity } from "./access-actions";
 
 type Page = Extract<Awaited<ReturnType<typeof getActivity>>, { ok: true }>["value"];
-const areaLabels = { events: "Events", members: "Members", staff: "Staff access" } as const;
+const areaLabels = { events: "Events", members: "Members", staff: "Staff access", payments: "Payments" } as const;
 
 export function ActivityWorkspace({ user }: { user: User }) {
   const [items, setItems] = useState<Page["items"]>([]);

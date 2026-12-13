@@ -17,3 +17,4 @@
 .staff small { color: #57534e; }
 .staff .ticket-row { display: grid; gap: .75rem; align-items: end; padding: .75rem; border: 1px solid #e7e5e4; border-radius: .4rem; background: #fafaf9; }
 @media (min-width: 640px) { .staff .ticket-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1.2fr) auto; } }
+.staff .panel.flagged { border-color: #d97706; border-left-width: 4px; }
