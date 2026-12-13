@@ -253,11 +253,11 @@ Phase 5 is planned in four slices:
 
 ### Phase 6 progress
 
-Phase 6 is planned in four slices:
+Phase 6 is planned in four slices. Slice 1 is built. Slices 2 to 4 are **deferred: IIA Uganda will implement them in future**, once the details below are available.
 1. Attendance certificates and CPD records.
-2. SMS through AfroSMS. **Needed:** the AfroSMS API documentation and a sender ID. Credentials are to be set in Vercel only, never shared in the repository or in chat.
-3. EMiCros ERP sync. **Needed:** how the ERP accepts or exports data (an API, or file import and export), and which records it needs (invoices, receipts, members).
-4. Payment gateway for cards and mobile money. **Needed:** the chosen provider (§2 lists it as a wish, to be discussed with third parties).
+2. **Deferred:** SMS through AfroSMS. **Needed:** the AfroSMS API documentation and a sender ID. Credentials are to be set in Vercel only, never shared in the repository or in chat.
+3. **Deferred:** EMiCros ERP sync. **Needed:** how the ERP accepts or exports data (an API, or file import and export), and which records it needs (invoices, receipts, members).
+4. **Deferred:** Payment gateway for cards and mobile money. **Needed:** the chosen provider (§2 lists it as a wish, to be discussed with third parties).
 
 - Slice 1 (this change): certificates of attendance and CPD.
   - Every morning (Vercel Cron, 08:30 Kampala) certificates are issued for events that ended within the last 400 days. The events team can also issue them from the event report.
@@ -270,3 +270,13 @@ Phase 6 is planned in four slices:
   - **Confirmed:** online participants, who cannot be checked in at a desk, receive a certificate once paid without proof of attendance.
   - **Assumed:** CPD totals run by calendar year. The certificate signatory is the same as for letters (`IIA_LETTER_SIGNATORY_NAME` / `_TITLE`).
   - **Not included:** withdrawing or reissuing a certificate (for example after a name correction), and per-session attendance for multi-day events.
+
+## Future work
+
+Deferred by IIA Uganda, to be implemented later:
+
+| Item | From | Needed before starting |
+| --- | --- | --- |
+| SMS notifications through AfroSMS | Phase 6, slice 2 | AfroSMS API documentation, sender ID; credentials set in Vercel only |
+| EMiCros ERP sync | Phase 6, slice 3 | How the ERP imports and exports data, and which records it needs |
+| Card and mobile money payment gateway | Phase 6, slice 4 | The chosen provider and its test account |
