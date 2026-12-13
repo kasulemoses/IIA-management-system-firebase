@@ -92,7 +92,7 @@ export function StaffAccessWorkspace({ user }: { user: User }) {
       <h2 id="staff-heading">Current staff</h2>
       {!staff && !error && <p role="status">Loading staff…</p>}
       {staff && staff.length === 0 && <p>No staff have been given access yet.</p>}
-      {staff && staff.length > 0 && <ul className="panel divide-y divide-stone-200">{staff.map(member =>
+      {staff && staff.length > 0 && <ul className="panel divide-y divide-slate-200">{staff.map(member =>
         <li key={member.uid} className="py-4 first:pt-0 last:pb-0">
           <p className="break-words font-semibold">{member.email ?? member.uid}</p>
           <ul className="mt-2 grid gap-2">{member.roles.map(grant =>
@@ -101,7 +101,7 @@ export function StaffAccessWorkspace({ user }: { user: User }) {
                 {staffRoles[grant.role].label} · {grant.expiresAt
                   ? `${grant.active ? "Until" : "Ended"} ${formatKampalaDate(grant.expiresAt)}`
                   : "No end date"}
-                {grant.grantedBy && <span className="block text-sm text-stone-600">Given by {grant.grantedBy}</span>}
+                {grant.grantedBy && <span className="block text-sm text-slate-600">Given by {grant.grantedBy}</span>}
               </span>
               <button disabled={busy} onClick={() => void revoke(member.uid, member.email ?? member.uid, grant.role)}
                 aria-label={`Remove ${staffRoles[grant.role].label} access from ${member.email ?? member.uid}`}>Remove</button>

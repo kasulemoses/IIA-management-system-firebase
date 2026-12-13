@@ -126,7 +126,13 @@ test("participants get a QR ticket; desks scan, search and admit each person onc
 
   // The QR image becomes a fake camera feed for the events officer's laptop.
   await page.goto(paidTicket);
-  const frame = await page.getByRole("img", { name: "Check-in QR code" }).screenshot({ type: "jpeg", quality: 95 });
+  // Chrome's fake camera on Linux drops frames with an odd width or height, so capture an even-sized area.
+  const box = await page.getByRole("img", { name: "Check-in QR code" }).boundingBox();
+  const even = n => Math.ceil(n / 2) * 2;
+  const frame = await page.screenshot({
+    type: "jpeg", quality: 95,
+    clip: { x: Math.floor(box.x), y: Math.floor(box.y), width: even(box.width + 1), height: even(box.height + 1) },
+  });
   const feed = resolve("test-results/ticket-qr.mjpeg");
   await writeFile(feed, Buffer.concat(Array(10).fill(frame)));
   const cameraBrowser = await chromium.launch({
@@ -145,7 +151,11 @@ test("participants get a QR ticket; desks scan, search and admit each person onc
   await laptop.getByLabel("This desk").fill("Help desk");
   await laptop.getByRole("button", { name: "Scan with camera" }).click();
   const scanned = laptop.getByRole("region", { name: "Payment pending: Peter Ssali" });
-  await scanned.waitFor();
+  // If the camera never reads the code, keep a picture of the desk for the CI artifacts.
+  await scanned.waitFor().catch(async error => {
+    await laptop.screenshot({ path: "test-results/check-in-camera-failure.png", fullPage: true });
+    throw error;
+  });
   await laptop.getByRole("button", { name: "Stop camera" }).click();
   await scanned.getByRole("button", { name: "Admit with payment pending" }).click();
   const admitted = laptop.getByRole("region", { name: "Checked in: Peter Ssali" });

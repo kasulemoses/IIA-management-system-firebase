@@ -92,7 +92,7 @@ export function QrCamera({ paused, onScan }: { paused: boolean; onScan: (text: s
 
   if (error) return <p role="alert" className="mt-3">{error}</p>;
   return <div className="mt-3">
-    <video ref={video} muted playsInline aria-label="Camera view for scanning tickets" className="aspect-[4/3] w-full max-w-md rounded-lg bg-stone-900 object-cover" />
-    <p className="mt-2 text-sm text-stone-600">{ready ? "Hold the ticket's QR code inside the frame." : "Starting the camera…"}</p>
+    <video ref={video} muted playsInline aria-label="Camera view for scanning tickets" className="aspect-[4/3] w-full max-w-md rounded-lg bg-slate-900 object-cover" />
+    <p className="mt-2 text-sm text-slate-600">{ready ? "Hold the ticket's QR code inside the frame." : "Starting the camera…"}</p>
   </div>;
 }

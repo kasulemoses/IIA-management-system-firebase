@@ -68,7 +68,7 @@ export function EventsWorkspace({ user }: { user: User }) {
     {busy && <p role="status">Loading events…</p>}
     {list && <div className="panel">
       {list.items.length === 0 ? <p>Your team has no event drafts yet.</p> :
-        <ul className="divide-y divide-stone-200">{list.items.map(item =>
+        <ul className="divide-y divide-slate-200">{list.items.map(item =>
           <li key={item.slug} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <button onClick={() => void open(item.slug)} disabled={busy}>{item.title}</button>
             <span>{publicationStatus(item)}</span>

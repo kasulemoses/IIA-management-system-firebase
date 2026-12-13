@@ -53,7 +53,7 @@ export function StaffAreas({ user }: { user: User }) {
     {temporary.length > 0 && <p className="notice mb-5 print:hidden">
       {temporary.map(r => `${staffRoles[r.role].label} access ends on ${formatKampalaDate(r.expiresAt!)}.`).join(" ")}
     </p>}
-    {available.length > 1 && <nav aria-label="Staff workspaces" className="mb-6 flex flex-wrap gap-2 print:hidden">
+    {available.length > 1 && <nav aria-label="Staff workspaces" className="workspace-tabs mb-8 print:hidden">
       {available.map(w => <button key={w.id} aria-pressed={current.id === w.id} onClick={() => setActive(w.id)}>{w.label}</button>)}
     </nav>}
     {current.id === "events" && <EventsWorkspace user={user} />}

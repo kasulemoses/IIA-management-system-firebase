@@ -37,7 +37,7 @@ export function EventReportPanel({ user, slug }: { user: User; slug: string }) {
 
   return <section aria-label="Event report" className="grid gap-8">
     <div className="flex flex-wrap items-baseline justify-between gap-3">
-      <p className="text-stone-700">{formatEventSchedule(new Date(event.startsAt), new Date(event.endsAt))}
+      <p className="text-slate-700">{formatEventSchedule(new Date(event.startsAt), new Date(event.endsAt))}
         <span className="block text-sm">Report as at {formatKampalaDateTime(view.generatedAt)}</span></p>
       <div className="flex gap-2 print:hidden">
         <button disabled={busy} onClick={() => { setBusy(true); setRefresh(n => n + 1); }}>Refresh</button>

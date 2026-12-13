@@ -9,11 +9,11 @@ export function EventDetails(event: PublishedEvent) {
 
   return (
     <article className="min-w-0">
-      <h1 className="my-6 break-words text-4xl font-semibold tracking-tight">{title}</h1>
-      <p className="text-lg"><time dateTime={startsAt.toISOString()}>{formatEventSchedule(startsAt, endsAt)}</time></p>
-      <p className="mt-1 break-words text-lg">{where}</p>
+      <h1 className="mb-4 mt-6 break-words text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
+      <p className="text-lg text-slate-700"><time dateTime={startsAt.toISOString()}>{formatEventSchedule(startsAt, endsAt)}</time></p>
+      <p className="mt-1 break-words text-lg text-slate-700">{where}</p>
 
-      <dl className="mt-8 grid gap-x-8 gap-y-4 border-y border-stone-300 py-6 sm:grid-cols-3">
+      <dl className="card mt-8 grid gap-x-8 gap-y-4 p-6 sm:grid-cols-3">
         <div>
           <dt className="text-sm font-semibold text-slate-600">Registration closes</dt>
           <dd><time dateTime={registrationClosesAt.toISOString()}>{formatEventTime(registrationClosesAt)}</time></dd>
@@ -31,14 +31,14 @@ export function EventDetails(event: PublishedEvent) {
       <section className="mt-8" aria-labelledby="tickets-heading">
         <h2 id="tickets-heading" className="text-xl font-semibold">Tickets</h2>
         {tickets.length === 0 ? <p className="mt-2">Ticket prices will be announced soon.</p> :
-          <ul className="mt-3 divide-y divide-stone-200 rounded-lg border border-stone-300 bg-white">
+          <ul className="card mt-3 divide-y divide-slate-200 overflow-hidden">
             {tickets.map(ticket => (
-              <li key={ticket.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 py-3">
+              <li key={ticket.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-4">
                 <span className="min-w-0 break-words">
                   <span className="font-semibold">{ticket.name}</span>
                   <span className="block text-sm text-slate-600">{ticketAudiences[ticket.audience]}</span>
                 </span>
-                <span className="font-semibold tabular-nums">{formatUgx(ticket.priceUgx)}</span>
+                <span className="font-semibold tabular-nums text-brand-900">{formatUgx(ticket.priceUgx)}</span>
               </li>
             ))}
           </ul>}
@@ -55,8 +55,8 @@ export function EventDetails(event: PublishedEvent) {
         <h2 id="contact-heading" className="text-xl font-semibold">Contact</h2>
         <p className="mt-2 break-words">
           {contact.name && <>{contact.name}<br /></>}
-          {contact.email && <><a className="text-teal-800 underline" href={`mailto:${contact.email}`}>{contact.email}</a><br /></>}
-          {contact.phone && <a className="text-teal-800 underline" href={`tel:${contact.phone.replace(/[^+0-9]/g, "")}`}>{contact.phone}</a>}
+          {contact.email && <><a className="text-brand-800 underline" href={`mailto:${contact.email}`}>{contact.email}</a><br /></>}
+          {contact.phone && <a className="text-brand-800 underline" href={`tel:${contact.phone.replace(/[^+0-9]/g, "")}`}>{contact.phone}</a>}
         </p>
       </section>}
 
