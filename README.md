@@ -200,6 +200,22 @@ After 31 May an unpaid member keeps their benefits for a 3-month grace period (t
 
 Vercel Cron calls `GET /api/cron/renewals` daily at 05:00 UTC (08:00 in Kampala), as set in `vercel.json`. The route refuses every request unless `CRON_SECRET` is set (16 characters or more) and sent as `Authorization: Bearer …`, which Vercel does for cron jobs. The Membership office can also run it from **Members > Renewals > Run now**; Management sees the figures only.
 
+### Statement reconciliation
+
+Under **Payments > Reconcile a statement**, a Finance officer uploads a CSV export of an MTN, Airtel or bank statement (up to 2 MB and 5,000 lines; `src/features/reconciliation/`). The header row is found by name within the first 20 lines, so account summaries above it are skipped. Recognised columns are listed in `columnAliases` in `model.ts`: a date, a transaction reference and an amount (or credit) are required, and a debit column, payer and narration are optional. Dates are read day first. Money out (debits, negative amounts) is left out, and unreadable lines are listed with their line number.
+
+Each incoming line is matched without changing anything:
+
+| Result | When |
+| --- | --- |
+| Already recorded | A payment with this method and reference exists (`paymentReferences`) |
+| Matches an invoice | The line quotes an unpaid invoice number and the amount equals its total |
+| Possible match | No invoice quoted, and exactly one unpaid invoice of that amount shares a distinctive name word with the payer (common words such as Ltd, Deposit or Payment do not count) |
+| Needs checking | The quoted invoice is paid, cancelled, has a pending payment, or has a different total |
+| No invoice found | None of the above |
+
+Matches are ticked; the officer can tick other lines and type or correct invoice numbers. **Record** reads the file again on the server, so amounts, dates and references come from the statement, and records each line through the same code as a hand-entered payment (`recordPaymentAs`): duplicate references are refused, problems are flagged, and each payment awaits Management's approval. The preview also lists payments recorded for that method within the statement's dates that the statement does not show.
+
 ### Letters of good standing
 
 A member who is active and paid up today can get a letter from the portal (`src/features/letters/`). Each letter (`letters/{GS-YYYY-NNNNN}`) records the holder's name, Global ID and category as on the day, the addressee, a 10-character verification code and `validUntil` (the paid-through date). The member opens it through a private link (`letterAccess/{sha256(token)}`, like receipts) as a printable page with a QR code.
@@ -292,7 +308,7 @@ The integration suite signs in disposable users on the real local Auth and Fires
 firebase emulators:exec --only auth,firestore,storage --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3117. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports, the staff overview, staff reports, membership applications and their review, subscription renewals and letters of good standing with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3118. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports, the staff overview, staff reports, membership applications and their review, subscription renewals and letters of good standing, and statement reconciliation with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
 
 ```sh
 firebase emulators:exec --only auth,firestore,storage --project demo-iia-uganda "npm run test:browser"

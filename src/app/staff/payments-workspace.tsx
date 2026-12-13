@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "firebase/auth";
 import { HistoryImportPanel } from "./history-import-panel";
+import { ReconcilePanel } from "./reconcile-panel";
 import { formatUgx } from "@/features/events/event-time";
 import { invoiceStatusLabels } from "@/features/invoices/model";
 import { decisionLabels, paymentFlags, paymentLimits, paymentMethods, type PaymentMethod } from "@/features/payments/model";
@@ -36,6 +37,7 @@ export function PaymentsWorkspace({ user }: { user: User }) {
     {error && <p role="alert" className="mb-4">{error}</p>}
     {notice && <p role="status" className="notice mb-4">{notice}</p>}
     {overview?.canRecord && <RecordPayment user={user} onRecorded={changed} />}
+    {overview?.canRecord && <ReconcilePanel user={user} onRecorded={changed} />}
     {overview && <section className="mt-8" aria-labelledby="pending-heading">
       <h2 id="pending-heading">Awaiting approval ({overview.pending.length})</h2>
       {overview.pending.length === 0 ? <p>No payments are awaiting approval.</p> :
