@@ -7,6 +7,7 @@ import { paymentMethods } from "@/features/payments/model";
 import { formatKampalaDateTime } from "@/lib/format/dates";
 import { getEventReport } from "./registration-actions";
 import { Table, Tile, money, number } from "./report-parts";
+import { CertificatesPanel } from "./certificates-panel";
 
 type View = Extract<Awaited<ReturnType<typeof getEventReport>>, { ok: true }>["value"];
 
@@ -53,6 +54,8 @@ export function EventReportPanel({ user, slug }: { user: User; slug: string }) {
           note={t.admittedUnpaid ? `${number(t.admittedUnpaid)} admitted with payment pending` : "Invoices not yet paid"} />
         {t.online > 0 && <Tile label="Attending online" value={number(t.online)} note="Not checked in at a desk" />}
       </dl>
+
+      <CertificatesPanel user={user} slug={slug} />
 
       {r.finance && <section aria-labelledby="income-heading">
         <h2 id="income-heading">Income</h2>

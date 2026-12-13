@@ -1,22 +1,13 @@
-import { timingSafeEqual } from "node:crypto";
 import { runRenewals } from "@/features/subscriptions/renewal-run";
+import { cronAuthorised } from "@/lib/cron";
 
 export const dynamic = "force-dynamic";
 /** The run touches every owing member; allow it time on busy days. */
 export const maxDuration = 300;
 
-/**
- * Daily renewal run, called by Vercel Cron with `Authorization: Bearer
- * $CRON_SECRET`. Refused when the secret is unset, so it cannot be opened
- * by accident.
- */
+/** Daily renewal run, called by Vercel Cron. */
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET ?? "";
-  const given = request.headers.get("authorization") ?? "";
-  const expected = `Bearer ${secret}`;
-  const authorised = secret.length >= 16 && given.length === expected.length &&
-    timingSafeEqual(Buffer.from(given), Buffer.from(expected));
-  if (!authorised) return Response.json({ message: "Not authorised." }, { status: 401 });
+  if (!cronAuthorised(request)) return Response.json({ message: "Not authorised." }, { status: 401 });
   try {
     return Response.json(await runRenewals());
   } catch (error) {

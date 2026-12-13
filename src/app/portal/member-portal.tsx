@@ -12,6 +12,7 @@ import { confirmNewEmail, getMyPortal, openDocument, sendSignInLink } from "./ac
 import { ProfileEditor, RequestBanner } from "./profile-editor";
 import { RenewalPanel } from "./renewal-panel";
 import { LettersPanel } from "./letters-panel";
+import { CpdPanel } from "./cpd-panel";
 
 interface Config { projectId: string; apiKey: string; emulator?: string }
 type Portal = Extract<Awaited<ReturnType<typeof getMyPortal>>, { ok: true }>["value"];
@@ -198,6 +199,8 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
       <ProfileEditor key={attempt} user={user} member={member} hasOpenRequest={openRequest} onSaved={changed} />
     </section>
 
+    <CpdPanel user={user} />
+
     <section aria-labelledby="events-heading" className="mt-8">
       <h2 id="events-heading" className="text-lg font-semibold">Your events</h2>
       {events.length === 0
@@ -228,6 +231,8 @@ function MyEvent({ user, event }: { user: User; event: Portal["events"][number] 
     <p className="mt-0.5 text-sm text-slate-600">{formatEventSchedule(new Date(event.startsAt), new Date(event.endsAt))}</p>
     <p className="mt-1 text-sm">{event.ticketName} · {formatUgx(event.amountUgx)} · {paymentLabels[event.paymentStatus]}
       {event.checkedIn && " · Attended"}</p>
+    {event.checkedIn && event.paymentStatus === "unpaid" && new Date(event.endsAt) <= new Date() &&
+      <p className="mt-2 text-sm font-semibold text-amber-900">Your certificate of attendance and CPD hours are issued once your payment is confirmed.</p>}
     <div className="mt-4 flex flex-wrap gap-2">
       <button className={button} disabled={busy} onClick={() => void open("ticket")}>Ticket</button>
       {event.invoiceNumber && <button className={button} disabled={busy} onClick={() => void open("invoice")}>Invoice {event.invoiceNumber}</button>}

@@ -4,6 +4,7 @@ import { memberPortal, openMyDocument, requestSignInLink } from "@/features/port
 import type { PortalDocument } from "@/features/portal/model";
 import { confirmEmailChange, updateMyProfile, withdrawMyRequest } from "@/features/portal/profile-service";
 import type { ProfileFields } from "@/features/portal/profile-model";
+import { myCpd, openMyCertificate } from "@/features/certificates/service";
 import { issueLetter, myLetters, openMyLetter } from "@/features/letters/service";
 import { myRenewal, startRenewal } from "@/features/subscriptions/service";
 import { result } from "@/lib/staff/result";
@@ -40,4 +41,10 @@ export async function requestLetter(token: string, addressee: string) {
 }
 export async function openLetter(token: string, letterNumber: string) {
   return result(openMyLetter(token, letterNumber));
+}
+export async function getMyCpd(token: string) {
+  return result(myCpd(token));
+}
+export async function openCertificate(token: string, number: string) {
+  return result(openMyCertificate(token, number));
 }
