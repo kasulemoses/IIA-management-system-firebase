@@ -5,7 +5,7 @@ import { recordActivity } from "../../lib/staff/activity.ts";
 import { permissionsOf } from "../access/model.ts";
 import { readStaffRecord } from "../access/store.ts";
 import {
-  applyCommand, requireRole, startInstant, validateSlug, WorkflowError,
+  applyCommand, normalizeDraft, requireRole, toPublishedEvent, validateSlug, WorkflowError,
   type AuditEntry, type DraftCommand, type EventDraft, type EventRole, type Operation,
 } from "./model.ts";
 
@@ -42,7 +42,7 @@ export async function openDraft(token: string, slug: string) {
     version: doc.get("version"), operation: doc.get("operation"), actor: doc.get("actor"),
     at: (doc.get("at") as Timestamp).toDate().toISOString(),
   }));
-  return { draft: snapshot.data() as EventDraft, history };
+  return { draft: normalizeDraft(snapshot.data() as EventDraft), history };
 }
 
 export async function changeDraft(token: string, command: DraftCommand) {
@@ -52,16 +52,20 @@ export async function changeDraft(token: string, command: DraftCommand) {
   const publicRef = db.collection("publicEvents").doc(slug);
   return db.runTransaction(async tx => {
     const role = requireRole(eventRole(await tx.get(access)), command.operation);
-    const previous = (await tx.get(draftRef)).data() as EventDraft | undefined;
+    const stored = (await tx.get(draftRef)).data() as EventDraft | undefined;
+    const previous = stored && normalizeDraft(stored);
     const draft = applyCommand(role, previous ?? null, command);
     if (!previous && (await tx.get(publicRef)).exists) {
       throw new WorkflowError("An existing published event already uses this link.");
     }
     tx.set(draftRef, draft);
     if (command.operation === "publish") {
+      const published = toPublishedEvent(draft);
       tx.set(publicRef, {
-        title: draft.title, venue: draft.venue, description: draft.description,
-        startsAt: Timestamp.fromDate(startInstant(draft.startLocal)),
+        ...published,
+        startsAt: Timestamp.fromDate(published.startsAt),
+        endsAt: Timestamp.fromDate(published.endsAt),
+        registrationClosesAt: Timestamp.fromDate(published.registrationClosesAt),
       });
     }
     if (command.operation === "withdraw") tx.delete(publicRef);

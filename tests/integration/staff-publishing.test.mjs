@@ -21,7 +21,14 @@ const signIn = async label => (await signInWith(staffAdmin(), label, roleFor[lab
 test("staff sign-in, permission checks, publication and withdrawal against Auth and Firestore", async () => {
   const [editor, publisher, outsider] = await Promise.all(["editor", "publisher", "unassigned"].map(signIn));
   const slug = "workshop-" + runId;
-  const fields = { title: "Workshop", description: "Public programme", venue: "Hall", startLocal: "2090-04-10T09:00" };
+  const fields = {
+    title: "Workshop", description: "Public programme", format: "hybrid", venue: "Hall",
+    onlineLink: "https://meet.example.test/private-" + runId,
+    startLocal: "2090-04-10T09:00", endLocal: "2090-04-10T17:00", registrationClosesLocal: "",
+    cpdHours: 6, capacity: 300, terms: "", contact: { name: "", email: "", phone: "" },
+    tickets: [{ id: "t-member", name: "Member", audience: "member", priceUgx: 150000 },
+      { id: "t-guest", name: "Non-member", audience: "nonMember", priceUgx: 200000 }],
+  };
   const save = { slug, expectedVersion: 0, operation: "save", fields };
   await assert.rejects(listDrafts(outsider), /no access/);
   await assert.rejects(changeDraft(outsider, save), /no access/);
@@ -31,7 +38,11 @@ test("staff sign-in, permission checks, publication and withdrawal against Auth 
   assert.equal(await findPublicEvent(slug), null);
   await assert.rejects(changeDraft(editor, { slug, operation: "publish", expectedVersion: 1 }), /permission/);
   await changeDraft(publisher, { slug, operation: "publish", expectedVersion: 1 });
-  assert.equal((await findPublicEvent(slug)).title, "Workshop");
+  const live = await findPublicEvent(slug);
+  assert.equal(live.title, "Workshop");
+  assert.deepEqual(live.tickets.map(t => t.priceUgx), [150000, 200000]);
+  const stored = (await getFirestore(staffAdmin()).doc("publicEvents/" + slug).get()).data();
+  assert.equal(JSON.stringify(stored).includes("meet.example.test"), false, "the private link must not be published");
   assert.ok((await listUpcomingEvents()).some(event => event.slug === slug));
   const saveAgain = { ...save, expectedVersion: 2, fields: { ...fields, title: "Revised workshop" } };
   const changes = await Promise.allSettled([changeDraft(editor, saveAgain), changeDraft(editor, saveAgain)]);
