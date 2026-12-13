@@ -112,7 +112,15 @@ async function administratorEmails(tx: Transaction, db: Firestore): Promise<stri
  * other problems are recorded as flags and reported to administrators.
  */
 export async function recordPayment(token: string, input: PaymentInput) {
-  const ctx = await staffContext(token);
+  return recordPaymentAs(await staffContext(token), input);
+}
+
+/**
+ * Records a payment for an already signed-in staff member, so a batch (such
+ * as a reconciled statement) checks permission per payment without
+ * verifying the sign-in again each time.
+ */
+export async function recordPaymentAs(ctx: StaffContext, input: PaymentInput) {
   const payment = validatePayment(input, kampalaToday());
   const { db } = ctx;
   const invoiceRef = db.doc(`invoices/${payment.invoiceNumber}`);
