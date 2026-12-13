@@ -8,6 +8,7 @@ import {
 } from "@/features/members/review-service";
 import type { MemberFields, Source } from "@/features/members/model";
 import { approveProfileRequest, listProfileRequests, rejectProfileRequest } from "@/features/portal/profile-service";
+import { renewalOverview, runRenewalsNow } from "@/features/subscriptions/renewal-run";
 
 export async function previewImport(token: string, source: Source, csv: string) {
   return result(previewMembers(token, source, csv));
@@ -44,4 +45,10 @@ export async function approveProfile(token: string, memberId: string) {
 }
 export async function rejectProfile(token: string, memberId: string, reason: string) {
   return result(rejectProfileRequest(token, memberId, reason));
+}
+export async function getRenewals(token: string) {
+  return result(renewalOverview(token));
+}
+export async function runRenewalsToday(token: string) {
+  return result(runRenewalsNow(token));
 }

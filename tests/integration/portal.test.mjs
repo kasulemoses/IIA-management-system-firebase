@@ -56,7 +56,7 @@ test("members sign in with an emailed link and see their standing, details, tick
   assert.equal(view.email, email);
   assert.deepEqual(view.member, {
     name: "Patricia Portal", globalId, status: "active", category: "Professional", paidThrough: "2027-03-31",
-    email, phone: "+256 772 000111", organisation: "Example Audit Ltd",
+    email, phone: "+256 772 000111", organisation: "Example Audit Ltd", graceUntil: null,
   });
   const mine = view.events.find(e => e.slug === slug);
   assert.ok(mine, "the member's registration is listed");

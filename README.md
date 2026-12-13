@@ -190,6 +190,18 @@ The membership year runs from 1 June to 31 May (named like `2026/27`). In the me
 
 **Renew** creates one invoice per member per year (`subscriptions/{memberId}-{yearStart}`, invoice source `subscription`), emails it, and opens it. Asking again reopens the same invoice with a fresh private link. When Management approves the payment, the same transaction moves the member's `paidThrough` to 31 May of that year (never backwards), makes an expired member active, and counts the income as "Membership subscriptions". Fees default to the confirmed UGX 450,000 and 200,000 and can be changed with `IIA_SUBSCRIPTION_FEE_UGX` and `IIA_REACTIVATION_FEE_UGX`.
 
+### Renewal run, reminders and grace
+
+After 31 May an unpaid member keeps their benefits for a 3-month grace period (to 31 August); the portal shows "Renewal overdue" and when grace ends. A daily run (`src/features/subscriptions/renewal-run.ts`):
+
+- marks active members expired, and emails them, once their paid-through date plus 3 months has passed;
+- between April and August, emails active members still paid only to 31 May one reminder per stage: 1 April, 15 May, 1 June and 1 August. Stages sent are kept in `renewalReminders/{memberId}-{year}`, so running twice a day, or missing days, never sends duplicates;
+- records the outcome in `renewalRuns/latest` and the activity log.
+
+Vercel Cron calls `GET /api/cron/renewals` daily at 05:00 UTC (08:00 in Kampala), as set in `vercel.json`. The route refuses every request unless `CRON_SECRET` is set (16 characters or more) and sent as `Authorization: Bearer …`, which Vercel does for cron jobs. The Membership office can also run it from **Members > Renewals > Run now**; Management sees the figures only.
+
+**Before switching on the schedule in production**, check imported paid-through dates: the first run expires every active member whose date plus 3 months has passed.
+
 ## Staff overview
 
 Staff open on **Overview** (questionnaire §11). Each section appears only for roles allowed to see it, and figures are read when the page opens (**Refresh** reloads them).
@@ -274,7 +286,7 @@ The integration suite signs in disposable users on the real local Auth and Fires
 firebase emulators:exec --only auth,firestore,storage --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3115. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports, the staff overview, staff reports, membership applications and their review, and subscription renewals with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3116. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports, the staff overview, staff reports, membership applications and their review, and subscription renewals with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
 
 ```sh
 firebase emulators:exec --only auth,firestore,storage --project demo-iia-uganda "npm run test:browser"

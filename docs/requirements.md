@@ -225,11 +225,16 @@ Phase 5 is planned in four slices:
 3. Letters of good standing for paid-up members, with verification.
 4. Statement reconciliation: import MTN, Airtel and bank exports and match them to invoices.
 
-- Slice 1 (this change): the member portal shows the subscription the member can pay for now, with its lines and total. **Renew** issues an invoice and opens it; asking again reopens the same invoice with a fresh link. When Management approves the payment, the member's paid-through date moves to 31 May of that year, an expired member becomes active, and the income counts as "Membership subscriptions".
+- Slice 1 (PR #16): the member portal shows the subscription the member can pay for now, with its lines and total. **Renew** issues an invoice and opens it; asking again reopens the same invoice with a fresh link. When Management approves the payment, the member's paid-through date moves to 31 May of that year, an expired member becomes active, and the income counts as "Membership subscriptions".
   - **Confirmed:** membership year June to May; annual subscription UGX 450,000; reactivation UGX 200,000 on top after a lapse of more than 2 years; no late penalties (§2, §3).
   - **Assumed:** renewing pays for the current membership year only; missed years are not billed.
   - **Assumed:** renewal for the coming year opens on 1 April.
   - **Assumed:** suspended and cancelled members cannot renew online; the Membership office reinstates them.
   - **Confirmed:** the joining fee does not include the first year. New members approved online pay the current year's subscription separately, from the portal.
   - **Assumed:** imported members without a paid-through date also pay the current year's subscription.
-  - **Open:** pro-rating for mid-year joiners, the grace period and what happens after it (slice 2).
+  - **Open:** pro-rating for mid-year joiners.
+- Slice 2 (this change): a daily renewal run (Vercel Cron at 08:00 Kampala time, or **Run now** in Members > Renewals) sends renewal reminders and expires memberships whose grace has ended. Members in grace see "Renewal overdue" and the date grace ends; staff see how many have renewed, are still to renew and have expired.
+  - **Confirmed:** a grace period of 3 months after the paid-through date (31 May → 31 August), with benefits kept during it; the membership is marked expired the day after.
+  - **Assumed:** reminders on 1 April (renewal open), 15 May (due 31 May), 1 June (grace started) and 1 August (final). A member who renews is not reminded again; a missed run sends only the latest reminder.
+  - **Assumed:** suspended and cancelled members are neither reminded nor expired, and members without a paid-through date are never expired automatically.
+  - **Note:** on the first run, active imported members whose paid-through date plus 3 months has already passed are marked expired and emailed. Check the import before switching the schedule on.

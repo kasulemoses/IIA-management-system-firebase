@@ -55,3 +55,40 @@ test("fees, paid-through dates and income category", () => {
   assert.equal(paidThroughAfter("2029-05-31", yearStarting(2026)), "2029-05-31", "never moves a date backwards");
   assert.equal(incomeCategory({ type: "subscription" }), "subscriptions");
 });
+
+test("grace lasts three months after the paid-through date", async () => {
+  const { graceEnds, graceUntil, shouldExpire } = await import("../src/features/subscriptions/model.ts");
+  assert.equal(graceEnds("2026-05-31"), "2026-08-31");
+  assert.equal(graceEnds("2026-11-30"), "2027-02-28", "month ends stay month ends");
+  assert.equal(graceEnds("2027-11-30"), "2028-02-29");
+  assert.equal(graceEnds("2026-03-15"), "2026-06-15");
+  const active = { status: "active", paidThrough: "2026-05-31" };
+  assert.equal(graceUntil(active, "2026-05-31"), null, "still paid up");
+  assert.equal(graceUntil(active, "2026-06-01"), "2026-08-31");
+  assert.equal(graceUntil(active, "2026-08-31"), "2026-08-31");
+  assert.equal(graceUntil(active, "2026-09-01"), null);
+  assert.equal(graceUntil({ ...active, status: "expired" }, "2026-07-01"), null);
+  assert.equal(shouldExpire(active, "2026-08-31"), false);
+  assert.equal(shouldExpire(active, "2026-09-01"), true);
+  assert.equal(shouldExpire({ status: "suspended", paidThrough: "2020-05-31" }, "2026-09-01"), false, "only active members expire");
+  assert.equal(shouldExpire({ status: "active", paidThrough: null }, "2026-09-01"), false, "no date, nothing to expire");
+});
+
+test("reminders follow the season and are never sent twice", async () => {
+  const { dueReminder, renewalSeason, reminderEmail } = await import("../src/features/subscriptions/model.ts");
+  assert.equal(renewalSeason("2027-03-31"), null);
+  assert.equal(renewalSeason("2027-04-01"), 2027);
+  assert.equal(renewalSeason("2027-08-31"), 2027);
+  assert.equal(renewalSeason("2027-09-01"), null);
+  assert.equal(dueReminder("2027-03-31", 2027, []), null);
+  assert.equal(dueReminder("2027-04-01", 2027, []), "open");
+  assert.equal(dueReminder("2027-04-02", 2027, ["open"]), null);
+  assert.equal(dueReminder("2027-05-15", 2027, ["open"]), "due");
+  assert.equal(dueReminder("2027-07-10", 2027, []), "grace", "a missed run sends only the latest reminder");
+  assert.equal(dueReminder("2027-07-10", 2027, ["open", "due", "grace"]), null);
+  assert.equal(dueReminder("2027-08-01", 2027, ["open", "due", "grace"]), "final");
+  const final = reminderEmail("final", "Grace", 2027, "https://members.example.test/portal");
+  assert.match(final.subject, /Final reminder: renew your IIA Uganda membership by 31 August 2027/);
+  assert.match(final.text, /Dear Grace,[\s\S]*expires on 31 August 2027[\s\S]*UGX 450,000[\s\S]*members\.example\.test\/portal/);
+  assert.match(reminderEmail("open", "", 2027, "x").text, /Dear member,[\s\S]*for 2027\/28 is now open/);
+});

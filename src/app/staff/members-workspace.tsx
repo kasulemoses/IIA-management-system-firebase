@@ -9,6 +9,7 @@ import { getExceptions, importHistory, memberPage } from "./member-actions";
 import { ImportPanel } from "./import-panel";
 import { MemberReview, type ReviewOverview } from "./member-review";
 import { ProfileRequests } from "./profile-requests";
+import { RenewalsPanel } from "./renewals-panel";
 
 type Page = Extract<Awaited<ReturnType<typeof memberPage>>, { ok: true }>["value"];
 type History = Extract<Awaited<ReturnType<typeof importHistory>>, { ok: true }>["value"];
@@ -44,6 +45,7 @@ export function MembersWorkspace({ user }: { user: User }) {
     {notice && <p role="status" className="notice mb-4">{notice}</p>}
     {!overview && !error && <p role="status">Loading…</p>}
     {overview?.canCorrect && <ImportPanel user={user} onImported={changed} />}
+    {overview && <RenewalsPanel key={refresh} user={user} onChanged={changed} />}
     {overview && <MemberReview user={user} overview={overview} onChanged={changed} />}
     {overview && <ProfileRequests user={user} refresh={refresh} onChanged={changed} />}
     {overview && <Register key={refresh} user={user} />}

@@ -5,7 +5,7 @@ import { isSignInWithEmailLink, onAuthStateChanged, signInWithEmailLink, signOut
 import { emailLinkAuth, linkError } from "@/lib/auth/email-link-client";
 import { formatEventSchedule, formatUgx } from "@/features/events/event-time";
 import { memberStatuses } from "@/features/members/model";
-import { standing, type PortalDocument } from "@/features/portal/model";
+import { graceStanding, standing, type PortalDocument } from "@/features/portal/model";
 import { paymentLabels } from "@/features/registrations/model";
 import { formatKampalaDate } from "@/lib/format/dates";
 import { confirmNewEmail, getMyPortal, openDocument, sendSignInLink } from "./actions";
@@ -158,7 +158,7 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
   </>;
 
   const { member, events, history, request } = portal;
-  const state = standing[member.status];
+  const state = member.graceUntil ? graceStanding : standing[member.status];
   const changed = (message: string) => { setSaved(message); setAttempt(a => a + 1); };
   const openRequest = request?.state === "awaitingEmail" || request?.state === "pendingReview";
   return <>
@@ -173,6 +173,7 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
       <p className="mt-1 text-3xl font-bold">{state.title}</p>
       <p className="mt-2">{state.detail}</p>
       {member.paidThrough && <p className="mt-2 font-semibold">Paid through {formatKampalaDate(member.paidThrough + "T12:00:00+03:00")}</p>}
+      {member.graceUntil && <p className="mt-2 font-semibold">Grace period ends {formatKampalaDate(member.graceUntil + "T12:00:00+03:00")}; after that your membership expires.</p>}
     </section>
     <RenewalPanel key={`${member.status}-${member.paidThrough}`} user={user} />
 

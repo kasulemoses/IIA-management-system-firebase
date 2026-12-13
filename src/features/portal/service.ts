@@ -11,6 +11,8 @@ import { parsePublicEvent, slugFormat } from "../events/public-event-record.ts";
 import type { MemberStatus } from "../members/model.ts";
 import { normaliseEmail, type PaymentStatus } from "../registrations/model.ts";
 import { historyForMember } from "../history/service.ts";
+import { graceUntil } from "../subscriptions/model.ts";
+import { kampalaToday } from "../../lib/format/dates.ts";
 import { mayResend, portalSignInUrl, type PortalDocument } from "./model.ts";
 import { requestView, type ProfileRequestView } from "./profile-service.ts";
 
@@ -84,6 +86,8 @@ export interface PortalView {
   member: {
     name: string; globalId: string | null; status: MemberStatus; category: string; paidThrough: string | null;
     email: string; phone: string; organisation: string;
+    /** While the subscription is overdue but benefits continue: the last day of grace. */
+    graceUntil: string | null;
   } | null;
   events: PortalEvent[];
   /** Payments and past attendance brought over from the ERP and Hostalite. */
@@ -126,6 +130,7 @@ export async function memberPortal(token: string): Promise<PortalView> {
     member: {
       name: text("name"), globalId: member.get("globalId") || null, status: member.get("status"), category: text("category"),
       paidThrough: member.get("paidThrough") || null, email, phone: text("phone"), organisation: text("organisation"),
+      graceUntil: graceUntil({ status: member.get("status"), paidThrough: member.get("paidThrough") || null }, kampalaToday()),
     },
     events: mine,
     history,
