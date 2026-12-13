@@ -267,6 +267,6 @@ Phase 6 is planned in four slices:
   - The member portal shows CPD hours by calendar year, including hours from imported past attendance, and the certificates to reopen. A participant who attended but has not paid is told the certificate follows payment.
   - **Confirmed:** certificates are issued automatically after the event, only to fully paid participants, with CPD hours added after payment (§5).
   - **Assumed:** free tickets count as fully paid. In-person attendance means checked in at a desk.
-  - **Assumed, needs confirming:** online participants cannot be checked in at a desk, so they receive a certificate once paid without proof of attendance.
+  - **Confirmed:** online participants, who cannot be checked in at a desk, receive a certificate once paid without proof of attendance.
   - **Assumed:** CPD totals run by calendar year. The certificate signatory is the same as for letters (`IIA_LETTER_SIGNATORY_NAME` / `_TITLE`).
   - **Not included:** withdrawing or reissuing a certificate (for example after a name correction), and per-session attendance for multi-day events.

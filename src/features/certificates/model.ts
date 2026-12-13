@@ -11,7 +11,7 @@ export type CertificateEligibility = "eligible" | "notEnded" | "notAttended" | "
 /**
  * In-person participants qualify once checked in at a desk. Online
  * participants cannot be checked in, so they count as attending once
- * registered (assumed until online attendance can be confirmed).
+ * registered (confirmed by IIA Uganda).
  */
 export function certificateEligibility(
   entry: { checkedIn: boolean; online: boolean; paymentStatus: PaymentStatus },

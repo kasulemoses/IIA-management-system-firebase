@@ -202,7 +202,7 @@ Vercel Cron calls `GET /api/cron/renewals` daily at 05:00 UTC (08:00 in Kampala)
 
 ### Certificates of attendance and CPD
 
-`src/features/certificates/` issues a certificate to every participant who attended a published event and whose ticket is paid or free. In-person participants must be checked in at a desk; online participants are assumed to have attended. A certificate is issued only once the event has ended. Vercel Cron calls `GET /api/cron/certificates` daily at 05:30 UTC, which covers events that ended in the last 400 days so late payers are picked up. The events team (`events.publish` or `checkin.manage`) can also press **Issue certificates now** in the event report, where anyone who can read registrations sees issued, waiting-for-payment and due counts.
+`src/features/certificates/` issues a certificate to every participant who attended a published event and whose ticket is paid or free. In-person participants must be checked in at a desk; online participants count as attended once paid (confirmed). A certificate is issued only once the event has ended. Vercel Cron calls `GET /api/cron/certificates` daily at 05:30 UTC, which covers events that ended in the last 400 days so late payers are picked up. The events team (`events.publish` or `checkin.manage`) can also press **Issue certificates now** in the event report, where anyone who can read registrations sees issued, waiting-for-payment and due counts.
 
 - Each certificate is `certificates/{CERT-YYYY-NNNNNN}`, with a fixed copy of the name (the registration's certificate name), event, dates and CPD hours.
 - `certificateKeys/{slug}__{registrationId}` makes a second issue impossible.
