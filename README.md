@@ -200,6 +200,18 @@ After 31 May an unpaid member keeps their benefits for a 3-month grace period (t
 
 Vercel Cron calls `GET /api/cron/renewals` daily at 05:00 UTC (08:00 in Kampala), as set in `vercel.json`. The route refuses every request unless `CRON_SECRET` is set (16 characters or more) and sent as `Authorization: Bearer …`, which Vercel does for cron jobs. The Membership office can also run it from **Members > Renewals > Run now**; Management sees the figures only.
 
+### Certificates of attendance and CPD
+
+`src/features/certificates/` issues a certificate to every participant who attended a published event and whose ticket is paid or free. In-person participants must be checked in at a desk; online participants count as attended once paid (confirmed). A certificate is issued only once the event has ended. Vercel Cron calls `GET /api/cron/certificates` daily at 05:30 UTC, which covers events that ended in the last 400 days so late payers are picked up. The events team (`events.publish` or `checkin.manage`) can also press **Issue certificates now** in the event report, where anyone who can read registrations sees issued, waiting-for-payment and due counts.
+
+- Each certificate is `certificates/{CERT-YYYY-NNNNNN}`, with a fixed copy of the name (the registration's certificate name), event, dates and CPD hours.
+- `certificateKeys/{slug}__{registrationId}` makes a second issue impossible.
+- The participant is emailed a private link (`certificateAccess/{sha256(token)}`).
+- `/verify` checks certificates and letters by number and code.
+- The member portal shows CPD hours per calendar year, from certificates and from imported past attendance that recorded hours.
+
+Both cron routes share `cronAuthorised` (`src/lib/cron.ts`) and need `CRON_SECRET`.
+
 ### Statement reconciliation
 
 Under **Payments > Reconcile a statement**, a Finance officer uploads a CSV export of an MTN, Airtel or bank statement (up to 2 MB and 5,000 lines; `src/features/reconciliation/`). The header row is found by name within the first 20 lines, so account summaries above it are skipped. Recognised columns are listed in `columnAliases` in `model.ts`: a date, a transaction reference and an amount (or credit) are required, and a debit column, payer and narration are optional. Dates are read day first. Money out (debits, negative amounts) is left out, and unreadable lines are listed with their line number.
@@ -308,7 +320,7 @@ The integration suite signs in disposable users on the real local Auth and Fires
 firebase emulators:exec --only auth,firestore,storage --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3118. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports, the staff overview, staff reports, membership applications and their review, subscription renewals and letters of good standing, and statement reconciliation with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3119. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports, the staff overview, staff reports, membership applications and their review, subscription renewals and letters of good standing, statement reconciliation, and certificates of attendance with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
 
 ```sh
 firebase emulators:exec --only auth,firestore,storage --project demo-iia-uganda "npm run test:browser"

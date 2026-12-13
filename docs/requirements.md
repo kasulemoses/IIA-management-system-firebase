@@ -245,8 +245,38 @@ Phase 5 is planned in four slices:
   - **Assumed:** asking again for the same addressee reopens the existing letter rather than numbering a new one.
   - **Assumed:** the signatory defaults to "Membership Office" and is set with `IIA_LETTER_SIGNATORY_NAME` and `IIA_LETTER_SIGNATORY_TITLE`. No signature image or stamp.
   - **Confirmed:** letters of good standing are free.
-- Slice 4 (this change): statement reconciliation. A Finance officer uploads a CSV export of an MTN, Airtel or bank statement under Payments. Each incoming line is shown as already recorded, matching an invoice (the invoice number is quoted and the amount agrees), a possible match (one unpaid invoice of that amount whose name matches the payer), needing checking (wrong amount, invoice paid, cancelled or with a payment awaiting approval), or with no invoice found. The officer ticks lines, corrects or enters invoice numbers, and records them in one step. Each becomes an ordinary payment awaiting Management's approval. Payments recorded for that method within the statement's period that the statement does not show are listed for checking.
+- Slice 4 (PR #19): statement reconciliation. A Finance officer uploads a CSV export of an MTN, Airtel or bank statement under Payments. Each incoming line is shown as already recorded, matching an invoice (the invoice number is quoted and the amount agrees), a possible match (one unpaid invoice of that amount whose name matches the payer), needing checking (wrong amount, invoice paid, cancelled or with a payment awaiting approval), or with no invoice found. The officer ticks lines, corrects or enters invoice numbers, and records them in one step. Each becomes an ordinary payment awaiting Management's approval. Payments recorded for that method within the statement's period that the statement does not show are listed for checking.
   - **Confirmed:** Finance can export MTN, Airtel and bank statements to Excel/CSV (§2).
   - **Assumed:** the export layouts. No sample has been seen, so columns are recognised by common header names (for example Transaction ID, Date, Amount or Credit, Debit, From Name, Narration). Dates are read day first, and summary lines above the header are skipped. **Needed:** one real export from each source, with personal details removed, to confirm.
   - **Assumed:** recording from a statement goes through the same checks and second-person approval as recording a payment by hand. Nothing is approved automatically.
   - **Not included:** Excel (.xlsx) files; save the export as CSV first.
+
+### Phase 6 progress
+
+Phase 6 is planned in four slices. Slice 1 is built. Slices 2 to 4 are **deferred: IIA Uganda will implement them in future**, once the details below are available.
+1. Attendance certificates and CPD records.
+2. **Deferred:** SMS through AfroSMS. **Needed:** the AfroSMS API documentation and a sender ID. Credentials are to be set in Vercel only, never shared in the repository or in chat.
+3. **Deferred:** EMiCros ERP sync. **Needed:** how the ERP accepts or exports data (an API, or file import and export), and which records it needs (invoices, receipts, members).
+4. **Deferred:** Payment gateway for cards and mobile money. **Needed:** the chosen provider (§2 lists it as a wish, to be discussed with third parties).
+
+- Slice 1 (this change): certificates of attendance and CPD.
+  - Every morning (Vercel Cron, 08:30 Kampala) certificates are issued for events that ended within the last 400 days. The events team can also issue them from the event report.
+  - A certificate goes to each participant who attended and whose ticket is paid or free. It uses the name they gave for the certificate and carries the event's CPD hours, a number (`CERT-YYYY-NNNNNN`), a verification code and a QR code. It is emailed with a private link.
+  - Late payers get theirs the morning after Finance's approval, and nobody gets two.
+  - `/verify` now checks both letters and certificates.
+  - The member portal shows CPD hours by calendar year, including hours from imported past attendance, and the certificates to reopen. A participant who attended but has not paid is told the certificate follows payment.
+  - **Confirmed:** certificates are issued automatically after the event, only to fully paid participants, with CPD hours added after payment (§5).
+  - **Assumed:** free tickets count as fully paid. In-person attendance means checked in at a desk.
+  - **Confirmed:** online participants, who cannot be checked in at a desk, receive a certificate once paid without proof of attendance.
+  - **Assumed:** CPD totals run by calendar year. The certificate signatory is the same as for letters (`IIA_LETTER_SIGNATORY_NAME` / `_TITLE`).
+  - **Not included:** withdrawing or reissuing a certificate (for example after a name correction), and per-session attendance for multi-day events.
+
+## Future work
+
+Deferred by IIA Uganda, to be implemented later:
+
+| Item | From | Needed before starting |
+| --- | --- | --- |
+| SMS notifications through AfroSMS | Phase 6, slice 2 | AfroSMS API documentation, sender ID; credentials set in Vercel only |
+| EMiCros ERP sync | Phase 6, slice 3 | How the ERP imports and exports data, and which records it needs |
+| Card and mobile money payment gateway | Phase 6, slice 4 | The chosen provider and its test account |

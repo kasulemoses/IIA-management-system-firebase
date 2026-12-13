@@ -57,12 +57,12 @@ test("a member gets a letter of good standing, a third party verifies it, and th
   // Third party, phone: a wrong code is refused; the right one, typed by hand, confirms the letter.
   const verifier = watch(await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage());
   await verifier.goto(base + "/verify");
-  await verifier.getByLabel("Letter number").fill(number);
+  await verifier.getByLabel("Letter or certificate number").fill(number);
   await verifier.getByLabel("Verification code").fill("AAAAA-AAAAA");
-  await verifier.getByRole("button", { name: "Check letter" }).click();
-  await verifier.getByRole("alert").filter({ hasText: "No letter matches that number and code" }).waitFor();
+  await verifier.getByRole("button", { name: "Check", exact: true }).click();
+  await verifier.getByRole("alert").filter({ hasText: "Nothing matches that number and code" }).waitFor();
   await verifier.getByLabel("Verification code").fill(code.toLowerCase());
-  await verifier.getByRole("button", { name: "Check letter" }).click();
+  await verifier.getByRole("button", { name: "Check", exact: true }).click();
   const result = verifier.getByRole("region", { name: "Verification result" });
   await result.getByText("IIA Uganda issued this letter and it is valid.").waitFor();
   await result.getByText("Irene Achieng").waitFor();
