@@ -9,6 +9,7 @@ import {
 import type { MemberFields, Source } from "@/features/members/model";
 import { approveProfileRequest, listProfileRequests, rejectProfileRequest } from "@/features/portal/profile-service";
 import { renewalOverview, runRenewalsNow } from "@/features/subscriptions/renewal-run";
+import { recentLetters, withdrawLetter } from "@/features/letters/service";
 
 export async function previewImport(token: string, source: Source, csv: string) {
   return result(previewMembers(token, source, csv));
@@ -51,4 +52,10 @@ export async function getRenewals(token: string) {
 }
 export async function runRenewalsToday(token: string) {
   return result(runRenewalsNow(token));
+}
+export async function getLetters(token: string) {
+  return result(recentLetters(token));
+}
+export async function withdrawGoodStanding(token: string, letterNumber: string, reason: string) {
+  return result(withdrawLetter(token, letterNumber, reason));
 }

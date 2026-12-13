@@ -4,6 +4,7 @@ import { memberPortal, openMyDocument, requestSignInLink } from "@/features/port
 import type { PortalDocument } from "@/features/portal/model";
 import { confirmEmailChange, updateMyProfile, withdrawMyRequest } from "@/features/portal/profile-service";
 import type { ProfileFields } from "@/features/portal/profile-model";
+import { issueLetter, myLetters, openMyLetter } from "@/features/letters/service";
 import { myRenewal, startRenewal } from "@/features/subscriptions/service";
 import { result } from "@/lib/staff/result";
 
@@ -30,4 +31,13 @@ export async function getMyRenewal(token: string) {
 }
 export async function renewMembership(token: string) {
   return result(startRenewal(token));
+}
+export async function getMyLetters(token: string) {
+  return result(myLetters(token));
+}
+export async function requestLetter(token: string, addressee: string) {
+  return result(issueLetter(token, addressee));
+}
+export async function openLetter(token: string, letterNumber: string) {
+  return result(openMyLetter(token, letterNumber));
 }
