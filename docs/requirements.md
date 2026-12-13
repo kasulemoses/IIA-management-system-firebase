@@ -233,8 +233,15 @@ Phase 5 is planned in four slices:
   - **Confirmed:** the joining fee does not include the first year. New members approved online pay the current year's subscription separately, from the portal.
   - **Assumed:** imported members without a paid-through date also pay the current year's subscription.
   - **Open:** pro-rating for mid-year joiners.
-- Slice 2 (this change): a daily renewal run (Vercel Cron at 08:00 Kampala time, or **Run now** in Members > Renewals) sends renewal reminders and expires memberships whose grace has ended. Members in grace see "Renewal overdue" and the date grace ends; staff see how many have renewed, are still to renew and have expired.
+- Slice 2 (PR #17): a daily renewal run (Vercel Cron at 08:00 Kampala time, or **Run now** in Members > Renewals) sends renewal reminders and expires memberships whose grace has ended. Members in grace see "Renewal overdue" and the date grace ends; staff see how many have renewed, are still to renew and have expired.
   - **Confirmed:** a grace period of 3 months after the paid-through date (31 May → 31 August), with benefits kept during it; the membership is marked expired the day after.
   - **Assumed:** reminders on 1 April (renewal open), 15 May (due 31 May), 1 June (grace started) and 1 August (final). A member who renews is not reminded again; a missed run sends only the latest reminder.
   - **Assumed:** suspended and cancelled members are neither reminded nor expired, and members without a paid-through date are never expired automatically.
   - **Note:** on the first run, active imported members whose paid-through date plus 3 months has already passed are marked expired and emailed. Check the import before switching the schedule on.
+- Slice 3 (this change): letters of good standing. A paid-up member gets one from the portal, optionally addressed to someone, and opens it as a printable page with a number (`GS-YYYY-NNNNN`), a verification code and a QR code. Anyone can check it at `/verify`, which says whether it is valid, expired or withdrawn and shows only what the letter itself states. The Membership office sees recent letters in Members and can withdraw one with a reason; the member is emailed.
+  - **Confirmed:** the letter confirms the annual subscription is paid and the member is bound by the Code of Ethics (§2).
+  - **Assumed:** only active members paid up to today qualify; members in grace, or without a recorded payment, do not.
+  - **Assumed:** a letter is valid until the member's paid-through date, and holder details are fixed when it is issued. Suspending or cancelling the member withdraws their letters.
+  - **Assumed:** asking again for the same addressee reopens the existing letter rather than numbering a new one.
+  - **Assumed:** the signatory defaults to "Membership Office" and is set with `IIA_LETTER_SIGNATORY_NAME` and `IIA_LETTER_SIGNATORY_TITLE`. No signature image or stamp.
+  - **Open:** the letter fee (§2 marks it Open). Letters are free until it is decided.

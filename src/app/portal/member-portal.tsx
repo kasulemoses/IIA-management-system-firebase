@@ -11,6 +11,7 @@ import { formatKampalaDate } from "@/lib/format/dates";
 import { confirmNewEmail, getMyPortal, openDocument, sendSignInLink } from "./actions";
 import { ProfileEditor, RequestBanner } from "./profile-editor";
 import { RenewalPanel } from "./renewal-panel";
+import { LettersPanel } from "./letters-panel";
 
 interface Config { projectId: string; apiKey: string; emulator?: string }
 type Portal = Extract<Awaited<ReturnType<typeof getMyPortal>>, { ok: true }>["value"];
@@ -176,6 +177,8 @@ function PortalHome({ user, onSignOut }: { user: User; onSignOut: () => void }) 
       {member.graceUntil && <p className="mt-2 font-semibold">Grace period ends {formatKampalaDate(member.graceUntil + "T12:00:00+03:00")}; after that your membership expires.</p>}
     </section>
     <RenewalPanel key={`${member.status}-${member.paidThrough}`} user={user} />
+
+    <LettersPanel key={`letters-${member.status}-${member.paidThrough}`} user={user} />
 
     <section aria-labelledby="details-heading" className="card mt-8 p-6">
       <h2 id="details-heading" className="text-lg font-semibold">Your details</h2>

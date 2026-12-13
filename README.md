@@ -200,6 +200,12 @@ After 31 May an unpaid member keeps their benefits for a 3-month grace period (t
 
 Vercel Cron calls `GET /api/cron/renewals` daily at 05:00 UTC (08:00 in Kampala), as set in `vercel.json`. The route refuses every request unless `CRON_SECRET` is set (16 characters or more) and sent as `Authorization: Bearer …`, which Vercel does for cron jobs. The Membership office can also run it from **Members > Renewals > Run now**; Management sees the figures only.
 
+### Letters of good standing
+
+A member who is active and paid up today can get a letter from the portal (`src/features/letters/`). Each letter (`letters/{GS-YYYY-NNNNN}`) records the holder's name, Global ID and category as on the day, the addressee, a 10-character verification code and `validUntil` (the paid-through date). The member opens it through a private link (`letterAccess/{sha256(token)}`, like receipts) as a printable page with a QR code.
+
+`/verify?letter=…&code=…` is public. The number and code must both match, and any mismatch gets the same "no letter matches" answer. It reports **Valid**, **Expired** (after `validUntil`) or **Withdrawn** (withdrawn by staff, or the member since suspended or cancelled). The Membership office withdraws letters with a reason from Members > Letters of good standing; Management can view them. The signatory is set with `IIA_LETTER_SIGNATORY_NAME` and `IIA_LETTER_SIGNATORY_TITLE`.
+
 **Before switching on the schedule in production**, check imported paid-through dates: the first run expires every active member whose date plus 3 months has passed.
 
 ## Staff overview
@@ -286,7 +292,7 @@ The integration suite signs in disposable users on the real local Auth and Fires
 firebase emulators:exec --only auth,firestore,storage --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3116. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports, the staff overview, staff reports, membership applications and their review, and subscription renewals with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3117. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports, the staff overview, staff reports, membership applications and their review, subscription renewals and letters of good standing with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
 
 ```sh
 firebase emulators:exec --only auth,firestore,storage --project demo-iia-uganda "npm run test:browser"
