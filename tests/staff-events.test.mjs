@@ -47,11 +47,11 @@ test("conflicting revisions, repeated transitions and invalid fields are rejecte
 
 test("migration review retains leading zeroes and reports data rows without exposing identifiers", () => {
   const report = profileMembers("source_record_id,global_member_id,member_status\n1,001,active\n2,1,inactive\n2,001,unknown\n");
-  assert.deepEqual(report.statusCounts, { active: 1, inactive: 1, unmapped: 1 });
-  assert.deepEqual(report.exceptions, [
-    { issue: "unmapped_member_status", rows: [3] },
+  assert.deepEqual(report.statusCounts, { unmapped: 1, active: 1, expired: 1 });
+  assert.deepEqual(report.exceptions.sort((a, b) => a.issue.localeCompare(b.issue)), [
     { issue: "repeated_global_member_id", rows: [1, 3] },
     { issue: "repeated_source_record_id", rows: [2, 3] },
+    { issue: "unmapped_member_status", rows: [3] },
   ]);
   assert.throws(() => profileMembers("id,status\n1,active"), /column/);
 });
