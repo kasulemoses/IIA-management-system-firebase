@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { User } from "firebase/auth";
 import { staffRoles, type Permission } from "@/features/access/model";
 import { dashboardSections } from "@/features/dashboard/model";
+import { staffReports } from "@/features/staff-reports/model";
 import { formatKampalaDate } from "@/lib/format/dates";
 import { getMyAccess } from "./access-actions";
 import { EventsWorkspace } from "./workspace";
@@ -14,11 +15,14 @@ import { RegistrationsWorkspace } from "./registrations-workspace";
 import { PaymentsWorkspace } from "./payments-workspace";
 import { CheckInWorkspace } from "./check-in-workspace";
 import { OverviewWorkspace } from "./overview-workspace";
+import { ReportsWorkspace } from "./reports-workspace";
 
 type Access = Extract<Awaited<ReturnType<typeof getMyAccess>>, { ok: true }>["value"];
 
 /** Anyone who can see at least one overview section gets the Overview first. */
 const overviewPermissions = [...new Set(Object.values(dashboardSections).flat())] as Permission[];
+
+const reportPermissions = [...new Set(Object.values(staffReports).flatMap(r => r.anyOf))] as Permission[];
 
 /** Each workspace appears when the person holds any one of its permissions. */
 const workspaces = [
@@ -28,6 +32,7 @@ const workspaces = [
   { id: "payments", label: "Payments", anyOf: ["payments.record", "payments.approve"] },
   { id: "checkIn", label: "Check-in", anyOf: ["checkin.scan"] },
   { id: "members", label: "Members", anyOf: ["members.manage", "members.approve"] },
+  { id: "reports", label: "Reports", anyOf: reportPermissions },
   { id: "staff", label: "Staff access", anyOf: ["staff.manage"] },
   { id: "activity", label: "Activity", anyOf: ["activity.read"] },
 ] as const satisfies readonly { id: string; label: string; anyOf: readonly Permission[] }[];
@@ -69,6 +74,7 @@ export function StaffAreas({ user }: { user: User }) {
     {current.id === "payments" && <PaymentsWorkspace user={user} />}
     {current.id === "checkIn" && <CheckInWorkspace user={user} />}
     {current.id === "members" && <MembersWorkspace user={user} />}
+    {current.id === "reports" && <ReportsWorkspace user={user} />}
     {current.id === "staff" && <StaffAccessWorkspace user={user} />}
     {current.id === "activity" && <ActivityWorkspace user={user} />}
   </>;

@@ -158,6 +158,21 @@ Check-in staff and website editors have no overview and open on their own worksp
 
 Income is counted when Management approves a payment: the approval adds the amount to `incomeDays/{YYYY-MM-DD}` (Kampala date) by category and method in the same transaction as the receipt, so the overview reads at most one document per day of the year. Receipts now record their income `category`. Imported ERP history is not counted as income.
 
+## Staff reports
+
+**Staff → Reports** (questionnaire §11.1). Choose a report and its options, then **Show report**. Every report can be downloaded for Excel (UTF-8 CSV with a byte-order mark, like the attendee list) and printed or saved as PDF from the browser; the print layout leaves out the options and workspace tabs and adds an IIA Uganda heading.
+
+| Report | Who (permission) | Options | Contents |
+| --- | --- | --- | --- |
+| Member list | Membership, Management (`members.manage`, `members.approve`) | All members or one status | Totals by status, members by category, largest organisations, and every member with contact details and paid-through date |
+| Expiring memberships | Membership, Management | 30, 60 or 90 days ahead | Active members past their paid-through date, those expiring in the window, and how many have no paid-through date |
+| Payments received | Finance, Management (`finance.read`) | From and to dates, up to 366 days | Total, by category, by method and by month, and every receipt issued in the period |
+| Events | Registrations readers (`registrations.read`) | From and to dates, up to 366 days | Published events starting in the period with registrations, check-ins, paid and awaiting payment; money received for `finance.read` only |
+
+- Downloads of the member list, expiring memberships and payments are recorded in the activity log, because they contain personal or financial details. Spreadsheet formulas in names are neutralised in every download.
+- Payments are dated by when they were approved and the receipt issued. Receipts issued before categories were recorded take theirs from the invoice.
+- One report reads at most 5,000 members, 10,000 receipts or 100 events, and asks for a narrower choice beyond that. Withdrawn events are not included.
+
 ## Event reports
 
 In the staff **Registrations** workspace, each event has a **Report** view and an attendee list download. Anyone with `registrations.read` can open them: events officers, finance and management. The report is worked out from the registrations when it is opened, so it is always current:
@@ -212,7 +227,7 @@ The integration suite signs in disposable users on the real local Auth and Fires
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3111. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports and the staff overview with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3112. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports, the staff overview and staff reports with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
 
 ```sh
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:browser"

@@ -56,7 +56,7 @@ export interface EventReport {
 const topOrganisations = 10;
 
 /** Groups "Example Ltd", " example  ltd" and "EXAMPLE LTD" together, keeping the first spelling seen. */
-function organisationKey(name: string) {
+export function organisationKey(name: string) {
   return name.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
