@@ -11,7 +11,7 @@ import { getOverview } from "./overview-actions";
 import { Table, Tile, money, number } from "./report-parts";
 
 type Overview = Extract<Awaited<ReturnType<typeof getOverview>>, { ok: true }>["value"];
-type Destination = "members" | "payments" | "registrations" | "activity";
+type Destination = "members" | "applications" | "payments" | "registrations" | "activity";
 
 const plural = (n: number, one: string, many: string) => `${number(n)} ${n === 1 ? one : many}`;
 
@@ -48,7 +48,7 @@ export function OverviewWorkspace({ user, open }: { user: User; open: (to: Desti
     {error && <p role="alert">{error} <button onClick={refresh} disabled={busy}>Retry</button></p>}
     {busy && !view && <p role="status">Loading the overview…</p>}
     {view && <>
-      {view.members && <Members data={view.members} open={open("members")} />}
+      {view.members && <Members data={view.members} open={open("members")} openApplications={open("applications")} />}
       {(view.payments || view.income) && <Finance payments={view.payments} income={view.income} today={view.today} open={open("payments")} />}
       {view.events && <Events events={view.events} open={open("registrations")} />}
       {view.activity && <Activity entries={view.activity} open={open("activity")} />}
@@ -70,11 +70,18 @@ function OpenButton({ label, onClick }: { label: string; onClick: (() => void) |
   return onClick ? <button className="text-sm print:hidden" onClick={onClick}>{label}</button> : null;
 }
 
-function Members({ data, open }: { data: NonNullable<Overview["members"]>; open: (() => void) | null }) {
+function Members({ data, open, openApplications }: {
+  data: NonNullable<Overview["members"]>; open: (() => void) | null; openApplications: (() => void) | null;
+}) {
   const waiting = [
     data.toReview !== null && { label: "Import rows to review", value: data.toReview },
     data.toApprove !== null && { label: "Corrections awaiting approval", value: data.toApprove },
     data.profileChanges !== null && { label: "Profile changes to review", value: data.profileChanges },
+  ].filter(Boolean) as { label: string; value: number }[];
+  const applications = [
+    data.applications.toReview !== null && { label: "Applications to review", value: data.applications.toReview },
+    data.applications.toDecide !== null && { label: "Applications awaiting approval", value: data.applications.toDecide },
+    { label: "Returned to applicants", value: data.applications.returned },
   ].filter(Boolean) as { label: string; value: number }[];
   return <Section id="overview-members" title="Membership" action={<OpenButton label="Open Members" onClick={open} />}>
     <dl className="report-tiles" aria-label="Members by status">
@@ -86,6 +93,13 @@ function Members({ data, open }: { data: NonNullable<Overview["members"]>; open:
       <Tile label="Expiring soon" value={number(data.expiringSoon)}
         note={`Active members paid through ${formatKampalaDate(data.expiringUntil + "T12:00:00+03:00")} or earlier`} />
       {waiting.map(w => <Tile key={w.label} label={w.label} value={number(w.value)} />)}
+    </dl>
+    <div className="flex flex-wrap items-baseline justify-between gap-3">
+      <h3 className="font-semibold">Membership applications</h3>
+      <OpenButton label="Open Applications" onClick={openApplications} />
+    </div>
+    <dl className="report-tiles" aria-label="Membership applications">
+      {applications.map(w => <Tile key={w.label} label={w.label} value={number(w.value)} />)}
     </dl>
   </Section>;
 }

@@ -54,6 +54,8 @@
 .staff .member-fields { display: grid; gap: .5rem 1.25rem; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); margin-top: .75rem; }
 .staff .member-fields dt { font-size: .78rem; color: var(--color-slate-600); }
 .staff .member-fields dd { overflow-wrap: anywhere; }
+/* Application answers are longer than register fields (ID numbers, institutions), so columns are wider. */
+.staff .application-fields { grid-template-columns: repeat(auto-fit, minmax(min(10rem, 45%), 1fr)); }
 .staff .member-fields .changed { background: #fffbeb; border-left: 3px solid #d97706; padding-left: .4rem; }
 .staff code { font-size: .85em; background: var(--color-slate-100); padding: 0 .2rem; border-radius: .2rem; }
 .staff .workspace-tabs { display: flex; flex-wrap: wrap; gap: .25rem; padding: .3rem; background: var(--color-slate-100); border: 1px solid var(--color-slate-200); border-radius: .85rem; width: fit-content; max-width: 100%; }

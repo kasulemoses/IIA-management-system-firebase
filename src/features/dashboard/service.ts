@@ -29,12 +29,16 @@ async function memberSection(db: Firestore, granted: ReadonlySet<Permission>, to
   const members = db.collection("members");
   const statuses = Object.keys(memberStatuses) as MemberStatus[];
   const until = addDays(today, expiringWindowDays);
-  const [counts, expiring, toReview, toApprove, profileChanges] = await Promise.all([
+  const applications = db.collection("applications");
+  const [counts, expiring, toReview, toApprove, profileChanges, applicationsToReview, applicationsToDecide, applicationsReturned] = await Promise.all([
     Promise.all(statuses.map(status => count(members.where("status", "==", status)))),
     members.where("paidThrough", ">=", today).where("paidThrough", "<=", until).select("status").limit(maxExpiringRead).get(),
     granted.has("members.manage") ? count(db.collection("memberExceptions").where("state", "==", "open")) : null,
     granted.has("members.approve") ? count(db.collection("memberExceptions").where("state", "==", "pendingApproval")) : null,
     granted.has("members.manage") ? count(db.collection("profileRequests").where("state", "==", "pendingReview")) : null,
+    granted.has("members.manage") ? count(applications.where("state", "==", "submitted")) : null,
+    granted.has("members.approve") ? count(applications.where("state", "==", "recommended")) : null,
+    count(applications.where("state", "==", "returned")),
   ]);
   const byStatus = Object.fromEntries(statuses.map((status, i) => [status, counts[i]])) as MemberCounts;
   return {
@@ -43,6 +47,7 @@ async function memberSection(db: Firestore, granted: ReadonlySet<Permission>, to
     expiringSoon: expiring.docs.filter(doc => doc.get("status") === "active").length,
     expiringUntil: until,
     toReview, toApprove, profileChanges,
+    applications: { toReview: applicationsToReview, toDecide: applicationsToDecide, returned: applicationsReturned },
   };
 }
 

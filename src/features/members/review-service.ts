@@ -6,7 +6,7 @@ import { WorkflowError } from "../../lib/staff/error.ts";
 import { permissionsOf, type Actor, type Permission } from "../access/model.ts";
 import { readStaffRecord } from "../access/store.ts";
 import {
-  checkMemberFields, issueLabels, sources, type ExceptionState, type MemberFields, type MemberRecord, type Source,
+  checkMemberFields, issueLabels, registerSources, sources, type ExceptionState, type MemberFields, type MemberRecord, type Source,
 } from "./model.ts";
 import { linkConflicts, readPlacements, readPreviousLinks, writeMember } from "./register.ts";
 
@@ -166,7 +166,7 @@ export async function approveCorrection(token: string, id: string): Promise<{ me
     tx.update(ref, { state: "imported", memberId: placement.key, decidedBy: ctx.actor, decidedAt: FieldValue.serverTimestamp() });
     recordActivity(tx, ctx.db, ctx.actor, {
       area: "members", action: "members.correction.approve", target: ref.id,
-      summary: `${placement.member.exists ? "Updated" : "Added"} ${record.name || record.sourceId} in the register from a reviewed ${sources[record.source]} row ` +
+      summary: `${placement.member.exists ? "Updated" : "Added"} ${record.name || record.sourceId} in the register from a reviewed ${registerSources[record.source]} row ` +
         `(proposed by ${row.get("proposal.by.email") ?? row.get("proposal.by.uid")})`,
     });
     return { memberId: placement.key };

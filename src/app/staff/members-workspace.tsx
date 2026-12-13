@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "firebase/auth";
 import { HistoryImportPanel } from "./history-import-panel";
-import { memberStatuses, sources } from "@/features/members/model";
+import { memberStatuses, registerSources, sources } from "@/features/members/model";
 import { formatKampalaDate, formatKampalaDateTime } from "@/lib/format/dates";
 import { getExceptions, importHistory, memberPage } from "./member-actions";
 import { ImportPanel } from "./import-panel";
@@ -108,7 +108,7 @@ function Register({ user }: { user: User }) {
         <div className="text-sm sm:text-right">
           <p><span className="tag">{memberStatuses[m.status] ?? m.status}</span></p>
           {m.paidThrough && <p>Paid through {formatKampalaDate(m.paidThrough + "T12:00:00+03:00")}</p>}
-          <p className="text-slate-600">{sources[m.source]} · {m.sourceId}</p>
+          <p className="text-slate-600">{registerSources[m.source]} · {m.sourceId}</p>
         </div>
       </li>)}</ul>}
     {page?.truncated && <p className="mt-3">Showing the first 50 matches. Refine the search to narrow it down.</p>}

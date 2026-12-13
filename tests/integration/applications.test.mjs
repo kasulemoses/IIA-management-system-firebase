@@ -11,7 +11,7 @@ import {
 import { approvePayment, recordPayment } from "../../src/features/payments/service.ts";
 import { addMemberWithEmail } from "../support/events.mjs";
 import { idToken, idTokenFromLink, portalLinkFor, signInWith } from "../support/staff.mjs";
-import { completeFields } from "../applications.test.mjs";
+import { completeFields } from "../support/applications.mjs";
 
 const projectId = "demo-iia-uganda";
 if (process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8080" || process.env.FIREBASE_AUTH_EMULATOR_HOST !== "127.0.0.1:9099" ||

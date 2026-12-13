@@ -3,6 +3,10 @@ import { wordPrefixes } from "../../lib/text/search.ts";
 export const sources = { global: "IIA Global", erp: "EMiCros ERP", legacy: "Hostalite" } as const;
 export type Source = keyof typeof sources;
 
+/** Where a register entry came from: an import source, or an approved online application. */
+export const registerSources = { ...sources, application: "Online application" } as const;
+export type RegisterSource = keyof typeof registerSources;
+
 /** The membership lifecycle the system works with. Only `active` counts as good standing. */
 export const memberStatuses = {
   active: "Active",
@@ -31,7 +35,7 @@ export const memberLimits = { id: 150, name: 250, email: 254, phone: 30, organis
 
 /** One member's details as held in the register. */
 export interface MemberRecord {
-  source: Source;
+  source: RegisterSource;
   sourceId: string;
   /** Issued by IIA Global; null for people still awaiting Global registration. */
   globalId: string | null;

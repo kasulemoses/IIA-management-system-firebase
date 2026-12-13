@@ -10,14 +10,14 @@ import { notificationsAddress, queueMail } from "../../lib/mail/outbox.ts";
 import { siteUrl } from "../../lib/site-url.ts";
 import { verifiedIdentity } from "../../lib/staff/context.ts";
 import { WorkflowError } from "../../lib/staff/error.ts";
-import { activeRoles } from "../access/model.ts";
+import { activeRoles, type StaffRole } from "../access/model.ts";
 import { readStaffRecord } from "../access/store.ts";
 import { formatUgx } from "../events/event-time.ts";
 import type { InvoiceLine, InvoiceStatus } from "../invoices/model.ts";
 import { mayResend, portalSignInUrl } from "../portal/model.ts";
 import { formatInvoiceNumber, kampalaYear, normaliseEmail } from "../registrations/model.ts";
 import {
-  applicationFee, applicationCategories, checkDocument, cleanFileName, documentKinds, emptyFields, isDocumentKind,
+  applicantCanEdit, applicationFee, applicationCategories, checkDocument, cleanFileName, documentKinds, emptyFields, isDocumentKind,
   missingDocuments, readDraft, submissionProblems,
   type ApplicationFields, type ApplicationState, type DocumentKind,
 } from "./model.ts";
@@ -80,6 +80,11 @@ export interface ApplicationView {
   feeUgx: number | null;
   submittedAt: string | null;
   invoice: { number: string; path: string; amountUgx: number; status: string } | null;
+  /** What the Membership officer asked the applicant to correct, while returned. */
+  returnNote: string | null;
+  /** Why the application was not approved. */
+  rejectionReason: string | null;
+  localId: string | null;
 }
 
 /** The applicant's own application, or a fresh draft if they have not started. */
@@ -100,12 +105,18 @@ export async function myApplication(token: string): Promise<ApplicationView> {
     invoice: invoice?.exists ? {
       number: invoice.id, path: String(doc.get("invoicePath")), amountUgx: Number(invoice.get("totalUgx")), status: String(invoice.get("status")),
     } : null,
+    returnNote: doc.get("state") === "returned" ? doc.get("returnNote") ?? null : null,
+    rejectionReason: doc.get("state") === "rejected" ? doc.get("decisionReason") ?? null : null,
+    localId: doc.get("localId") ?? null,
   };
 }
 
 function requireEditable(state: unknown) {
-  if ((state ?? "draft") !== "draft") throw new WorkflowError("This application has been submitted and can no longer be changed.");
+  if (!applicantCanEdit(state)) throw new WorkflowError("This application has been submitted and can no longer be changed.");
 }
+
+/** Keeps a returned application returned while the applicant corrects it. */
+const editableState = (state: unknown): ApplicationState => state === "returned" ? "returned" : "draft";
 
 /** Saves the form as it stands. Nothing is required yet, so applicants can stop and come back. */
 export async function saveApplication(token: string, input: unknown) {
@@ -115,7 +126,7 @@ export async function saveApplication(token: string, input: unknown) {
     const doc = await tx.get(ref);
     requireEditable(doc.get("state"));
     tx.set(ref, {
-      uid, email, state: "draft" satisfies ApplicationState, fields, updatedAt: FieldValue.serverTimestamp(),
+      uid, email, state: editableState(doc.get("state")), fields, updatedAt: FieldValue.serverTimestamp(),
       ...(doc.exists ? {} : { createdAt: FieldValue.serverTimestamp() }),
     }, { merge: true });
   });
@@ -148,7 +159,7 @@ export async function uploadDocument(token: string, kind: unknown, file: unknown
       requireEditable(doc.get("state"));
       previous = readDocuments(doc.get("documents"))[kind]?.path ?? null;
       tx.set(ref, {
-        uid, email, state: "draft" satisfies ApplicationState, updatedAt: FieldValue.serverTimestamp(),
+        uid, email, state: editableState(doc.get("state")), updatedAt: FieldValue.serverTimestamp(),
         documents: { [kind]: { path, name, size: bytes.length, contentType, uploadedAt: FieldValue.serverTimestamp() } },
         ...(doc.exists ? {} : { createdAt: FieldValue.serverTimestamp(), fields: emptyFields() }),
       }, { merge: true });
@@ -174,24 +185,29 @@ export async function removeDocument(token: string, kind: unknown) {
   if (path) await getStorage(app).bucket().file(path).delete({ ignoreNotFound: true });
 }
 
-/** Emails of staff whose Membership officer access is currently active. */
-async function membershipOfficerEmails(tx: Transaction, db: Firestore): Promise<string[]> {
+/** Emails of staff who currently hold `role`. Call before any writes in a transaction. */
+export async function activeStaffEmails(tx: Transaction, db: Firestore, role: StaffRole): Promise<string[]> {
   const staff = await tx.get(db.collection("staffAccess").limit(200));
   const now = new Date();
   return staff.docs.map(doc => readStaffRecord(doc))
-    .filter(record => record?.email && activeRoles(record, now).includes("membershipOfficer"))
+    .filter(record => record?.email && activeRoles(record, now).includes(role))
     .map(record => record!.email!);
+}
+
+/** One entry in an application's history, shown to staff. */
+export function historyEntry(action: string, by: { uid: string; email?: string | null }, note = "") {
+  return { action, at: Timestamp.now(), by: { uid: by.uid, email: by.email ?? null }, ...(note ? { note } : {}) };
 }
 
 /**
  * Submits the application: every required answer and document must be there.
  * In one transaction the joining-fee invoice is issued (§3: invoice on
  * application), the applicant is emailed it, and IIA Uganda is told (§3).
+ * A returned application is resubmitted the same way, keeping its invoice.
  */
 export async function submitApplication(token: string) {
   const { db, uid, email, ref } = await applicantContext(token);
   const fee = applicationFee();
-  if (fee === null) throw new WorkflowError("Online applications are not open yet. Please contact IIA Uganda.");
   const now = new Date();
   const invoiceToken = randomBytes(24).toString("base64url");
   const invoicePath = `/invoices/${invoiceToken}`;
@@ -210,15 +226,43 @@ export async function submitApplication(token: string) {
     if ((await tx.get(db.doc(`memberEmails/${sha256(email)}`))).exists) {
       throw new WorkflowError("This email address belongs to an IIA Uganda member record. Former members are reinstated rather than reapplying: please contact the Membership office.");
     }
+    const officers = await activeStaffEmails(tx, db, "membershipOfficer");
+    const staffInboxes = new Set([...officers, ...(notificationsAddress() ? [notificationsAddress()!] : [])]);
+    const category = applicationCategories[fields.category as keyof typeof applicationCategories];
+    const queued = {
+      state: "submitted" satisfies ApplicationState, queuedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
+      search: { name: fields.fullName.toLowerCase() },
+    };
+
+    if (doc.get("state") === "returned") {
+      tx.update(ref, {
+        ...queued, resubmittedAt: FieldValue.serverTimestamp(), returnNote: FieldValue.delete(),
+        history: FieldValue.arrayUnion(historyEntry("resubmitted", { uid, email })),
+      });
+      recordActivity(tx, db, { uid, email }, {
+        area: "applications", action: "application.resubmit", target: uid, summary: `${fields.fullName} resubmitted their corrected application`,
+      });
+      queueMail(tx, db, {
+        to: email, category: "application.resubmitted", subject: "Corrected application received",
+        text: [`Dear ${fields.fullName},`, "", "Thank you for correcting your IIA Uganda membership application. The Membership office will review it again.", "", "IIA Uganda"].join("\n"),
+      });
+      for (const to of staffInboxes) {
+        queueMail(tx, db, {
+          to, category: "application.staffAlert", subject: `Corrected membership application: ${fields.fullName}`,
+          text: `${fields.fullName} (${email}) has corrected and resubmitted their ${category} membership application.\n\nReview it in the staff workspace.`,
+        });
+      }
+      return { invoiceNumber: String(doc.get("invoiceNumber")), invoicePath: String(doc.get("invoicePath")), amountUgx: Number(doc.get("payment.amountUgx")) };
+    }
+
+    if (fee === null) throw new WorkflowError("Online applications are not open yet. Please contact IIA Uganda.");
     const year = kampalaYear(now);
     const counterRef = db.doc(`counters/invoices-${year}`);
     const counter = await tx.get(counterRef);
-    const officers = await membershipOfficerEmails(tx, db);
 
     // All reads are done; writes follow.
     const sequence = Number(counter.get("next") ?? 1);
     const invoiceNumber = formatInvoiceNumber(year, sequence);
-    const category = applicationCategories[fields.category as keyof typeof applicationCategories];
     const line: InvoiceLine = {
       description: `Membership application (${category}): joining fee for ${fields.fullName}`, quantity: 1, unitPriceUgx: fee, amountUgx: fee,
     };
@@ -230,10 +274,9 @@ export async function submitApplication(token: string) {
     });
     tx.create(db.doc(`invoiceAccess/${sha256(invoiceToken)}`), { invoiceNumber });
     tx.update(ref, {
-      state: "submitted" satisfies ApplicationState, submittedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
+      ...queued, submittedAt: FieldValue.serverTimestamp(),
       invoiceNumber, invoicePath, payment: { status: "unpaid", amountUgx: fee },
-      // For the staff list: one indexed field per filter, no composite indexes.
-      search: { name: fields.fullName.toLowerCase() },
+      history: FieldValue.arrayUnion(historyEntry("submitted", { uid, email })),
     });
     recordActivity(tx, db, { uid, email }, {
       area: "applications", action: "application.submit", target: uid,
@@ -256,7 +299,7 @@ export async function submitApplication(token: string) {
       `Employer: ${fields.employer}, ${fields.jobTitle}. Experience: ${fields.experienceYears} years.`,
       `Joining fee invoice ${invoiceNumber}: ${formatUgx(fee)}.`, "", "Review it in the staff workspace.",
     ].join("\n");
-    for (const to of new Set([...officers, ...(notificationsAddress() ? [notificationsAddress()!] : [])])) {
+    for (const to of staffInboxes) {
       queueMail(tx, db, { to, category: "application.staffAlert", subject: `New membership application: ${fields.fullName}`, text: notice });
     }
     return { invoiceNumber, invoicePath, amountUgx: fee };
