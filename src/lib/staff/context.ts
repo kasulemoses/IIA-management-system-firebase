@@ -8,8 +8,8 @@ import { WorkflowError } from "./error.ts";
 const signedOutCodes = new Set(["auth/id-token-expired", "auth/id-token-revoked", "auth/argument-error",
   "auth/invalid-id-token", "auth/user-disabled", "auth/user-not-found"]);
 
-/** Verifies the caller's ID token. Permission checks happen in each feature, inside its transaction. */
-export async function staffContext(token: string) {
+/** Verifies a Firebase ID token, checking it has not been revoked. Expired sign-ins become a WorkflowError. */
+export async function verifiedIdentity(token: string) {
   const app = adminApp();
   if (typeof token !== "string" || !token) throw new WorkflowError("Sign in to continue.");
   const identity = await getAuth(app).verifyIdToken(token, true).catch((error: unknown) => {
@@ -18,6 +18,12 @@ export async function staffContext(token: string) {
     }
     throw error;
   });
+  return { app, identity };
+}
+
+/** Verifies the caller's ID token. Permission checks happen in each feature, inside its transaction. */
+export async function staffContext(token: string) {
+  const { app, identity } = await verifiedIdentity(token);
   const db = getFirestore(app);
   const actor: Actor = { uid: identity.uid, email: identity.email ?? null };
   return { app, db, identity, actor, access: db.collection("staffAccess").doc(identity.uid) };

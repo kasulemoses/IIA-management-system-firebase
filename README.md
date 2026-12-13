@@ -197,7 +197,7 @@ The integration suite signs in disposable users on the real local Auth and Fires
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3107. They exercise event publishing, staff access, registration, payments, check-in, event reports and the member register with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3108. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register and the member portal with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
 
 ```sh
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:browser"
@@ -243,9 +243,23 @@ Every step is in the activity log.
 | --- | --- |
 | `members/{sha256(source, sourceId)}` | Member details, `search` keys and where they came from |
 | `memberGlobalIds/{sha256(globalId)}` | Link used to verify member prices at registration |
-| `memberEmails/{sha256(email)}` | Link that will match a member to their portal sign-in |
+| `memberEmails/{sha256(email)}` | Link that matches a member to their portal sign-in |
 | `memberImports/{sha256(source, file)}` | Import progress and totals |
 | `memberExceptions/{importId}-{row}` | A set-aside row, its proposed correction and the outcome |
+
+## Member portal
+
+Members sign in at `/portal` with their email address, with no password:
+1. They enter the email IIA Uganda holds for them. If it is in the register (`memberEmails`), a sign-in link is queued in the `mail` outbox. The page gives the same answer for any address, so nobody can use it to find out who is a member. One link is sent per address per minute (`portalSignIn/{sha256(email)}`).
+2. The link opens `/portal` and signs in. The one-time code is removed from the address bar straight away. If the link is opened on another device or browser, the member confirms the address it was sent to first. Used or expired links ask for a new one.
+3. The portal shows **membership status first** (§6.1), then their details (Global ID, category, contact details, paid-through date) and their event registrations. **Ticket**, **Invoice** and **Receipt** issue a fresh private link to that document; earlier links keep working.
+
+Only a verified email is accepted, and the member record's email must still match the link. Registrations appear only if they were made with the same email as the register. A signed-in address with no member record sees *No membership found*. Members cannot change their details yet; that is Phase 2 slice 3.
+
+Production set-up in the Firebase console:
+- Enable **Email link (passwordless sign-in)** under Authentication → Sign-in method.
+- Add the site's domain to **Authorized domains**.
+- Set `SITE_URL` so links point to the site, and send the `mail` outbox (see *Event registration and invoices*).
 
 ## Migration profiling
 

@@ -15,3 +15,12 @@
 .registration input:not([type=radio]):not([type=checkbox]) { border: 1px solid #78716c; border-radius: .25rem; padding: .6rem; font-weight: 400; width: 100%; background: white; }
 .registration small { font-weight: 400; color: #57534e; }
 .registration label.ticket-option { display: flex; align-items: flex-start; gap: .75rem; padding: 1rem; font-weight: 400; }
+
+/* Member portal status card: colour supports the written status, never replaces it. */
+.portal-status { border: 2px solid; border-left-width: 8px; border-radius: .5rem; padding: 1.25rem 1.5rem; background: white; }
+.portal-status.good { border-color: #0f766e; background: #f0fdfa; }
+.portal-status.good h2, .portal-status.good > p:nth-of-type(1) { color: #115e59; }
+.portal-status.warning { border-color: #d97706; background: #fffbeb; }
+.portal-status.warning h2, .portal-status.warning > p:nth-of-type(1) { color: #92400e; }
+.portal-status.stop { border-color: #b91c1c; background: #fef2f2; }
+.portal-status.stop h2, .portal-status.stop > p:nth-of-type(1) { color: #991b1b; }

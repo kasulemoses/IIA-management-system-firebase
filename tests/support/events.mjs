@@ -42,3 +42,17 @@ export async function addMember(app, globalId, status) {
   await db.doc(`members/${memberId}`).set({ source: "global", sourceId: "src-" + globalId, globalId, name: "Test member", status });
   await db.doc(`memberGlobalIds/${hash(globalId)}`).set({ memberId });
 }
+
+/** Adds a fictional member with an email address, linked the way the import links it, so the portal can find them. */
+export async function addMemberWithEmail(app, { globalId, email, status = "active", name = "Test member", paidThrough = null }) {
+  const hash = value => createHash("sha256").update(value).digest("hex");
+  const db = getFirestore(app);
+  const memberId = hash(JSON.stringify(["global", "src-" + globalId]));
+  await db.doc(`members/${memberId}`).set({
+    source: "global", sourceId: "src-" + globalId, globalId, name, status, email, paidThrough,
+    phone: "+256 772 000111", organisation: "Example Audit Ltd", category: "Professional",
+  });
+  await db.doc(`memberGlobalIds/${hash(globalId)}`).set({ memberId });
+  await db.doc(`memberEmails/${hash(email)}`).set({ memberId });
+  return memberId;
+}

@@ -157,7 +157,11 @@ Phase 2 is planned in four slices:
 3. Profile updates.
 4. ERP payment history and Hostalite past-attendee imports.
 
-- Slice 1 (this change): member records with contact details, category and paid-through date, and a fixed status list (active, expired, suspended, cancelled). It also adds an import that never overwrites, and a review list where Membership corrects or leaves out set-aside rows, with Management approving corrections (two-person rule for data corrections, §1). Staff can search the register by name, email or Global ID.
+- Slice 1 (PR #7): member records with contact details, category and paid-through date, and a fixed status list (active, expired, suspended, cancelled). It also adds an import that never overwrites, and a review list where Membership corrects or leaves out set-aside rows, with Management approving corrections (two-person rule for data corrections, §1). Staff can search the register by name, email or Global ID.
   - **Assumed:** the mapping of source status labels, to be confirmed with each source owner.
   - **Assumed:** Management approves member data corrections.
+- Slice 2 (this change): member portal with passwordless email-link sign-in for addresses in the register. It shows membership status first (§6.1), member details, and the member's event registrations with ticket, invoice and receipt links.
+  - **Assumed:** members sign in with the email held in the register. A member without one, or with an outdated one, asks IIA Uganda to update it.
+  - **Assumed:** event registrations are matched to the member by email address.
+  - **Still to come:** profile updates (slice 3), payment history from the ERP (slice 4), and renewals, digital card and good-standing letters in Phase 3.
 
