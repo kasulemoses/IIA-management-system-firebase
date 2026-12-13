@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { getFirestore } from "firebase-admin/firestore";
-import { staffAdmin } from "../../src/lib/firebase/staff-admin.ts";
+import { adminApp } from "../../src/lib/firebase/admin.ts";
 import { changeDraft, listDrafts, openDraft } from "../../src/features/staff-events/service.ts";
 import { signInWith } from "../support/staff.mjs";
 import { findPublicEvent, listUpcomingEvents } from "../../src/features/events/public-events.ts";
@@ -16,7 +16,7 @@ process.env.FIREBASE_PROJECT_ID = projectId;
 const runId = randomUUID();
 
 const roleFor = { editor: { websiteEditor: null }, publisher: { eventsOfficer: null }, unassigned: {} };
-const signIn = async label => (await signInWith(staffAdmin(), label, roleFor[label], runId)).token;
+const signIn = async label => (await signInWith(adminApp(), label, roleFor[label], runId)).token;
 
 test("staff sign-in, permission checks, publication and withdrawal against Auth and Firestore", async () => {
   const [editor, publisher, outsider] = await Promise.all(["editor", "publisher", "unassigned"].map(signIn));
@@ -41,7 +41,7 @@ test("staff sign-in, permission checks, publication and withdrawal against Auth 
   const live = await findPublicEvent(slug);
   assert.equal(live.title, "Workshop");
   assert.deepEqual(live.tickets.map(t => t.priceUgx), [150000, 200000]);
-  const stored = (await getFirestore(staffAdmin()).doc("publicEvents/" + slug).get()).data();
+  const stored = (await getFirestore(adminApp()).doc("publicEvents/" + slug).get()).data();
   assert.equal(JSON.stringify(stored).includes("meet.example.test"), false, "the private link must not be published");
   assert.ok((await listUpcomingEvents()).some(event => event.slug === slug));
   const saveAgain = { ...save, expectedVersion: 2, fields: { ...fields, title: "Revised workshop" } };
@@ -55,7 +55,7 @@ test("staff sign-in, permission checks, publication and withdrawal against Auth 
   const { history } = await openDraft(publisher, slug);
   assert.deepEqual(history.map(entry => entry.operation), ["withdraw", "save", "publish", "save"]);
   assert.match(history[0].actor, /^publisher-/);
-  const log = await getFirestore(staffAdmin()).collection("activityLog").where("target", "==", slug).get();
+  const log = await getFirestore(adminApp()).collection("activityLog").where("target", "==", slug).get();
   assert.deepEqual(log.docs.map(doc => doc.get("action")).sort(),
     ["event.publish", "event.save", "event.save", "event.withdraw"]);
   const base = `http://127.0.0.1:8080/v1/projects/${projectId}/databases/(default)/documents/`;

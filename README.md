@@ -60,6 +60,36 @@ Open `/staff` and use a local account printed by the staff seed (`admin`, `event
 
 One Firestore transaction checks the caller's current permissions and the draft version, updates the draft, applies any public change and writes both the per-event history (`eventDrafts/{slug}/history/{version}`) and the central activity record. The workspace shows the most recent 20 history entries. All event times are entered in Kampala time.
 
+## Event registration and invoices
+
+Each published event with tickets has a **Register** page at `/events/[slug]/register`. Visitors need no account. As IIA Uganda requested, people register first and pay later, and their place is held without a time limit.
+
+One Firestore transaction (`src/features/registrations/service.ts`) does all of the following:
+- checks the published event, its registration deadline and its capacity;
+- refuses a second registration with the same email;
+- confirms member tickets against the member register;
+- writes the registration and, for a paid ticket, the invoice;
+- updates the counters and queues the emails.
+
+Two people competing for the last place cannot both get it; the integration suite tests this.
+
+- **Member prices:** a member ticket requires an IIA membership number. The number must match an `active` entry in the imported register (`memberGlobalIds` → `members`).
+- **Invoices:** numbered `INV-YYYY-NNNNNN` per Kampala calendar year. Each invoice is read through a private link (`/invoices/<token>`); only a SHA-256 hash of the token is stored. The page can be printed or saved as a PDF. Set the issuer lines and payment instructions with `IIA_INVOICE_DETAILS` and `IIA_PAYMENT_INSTRUCTIONS` until Finance confirms the format.
+- **Free tickets** confirm immediately and have no invoice.
+- **Email:** messages are queued in the `mail` collection, in the format the Firebase *Trigger Email from Firestore* extension reads. Install that extension with IIA Uganda's SMTP account to start sending. The participant gets the invoice link, and `IIA_NOTIFICATIONS_EMAIL` (if set) gets a notice. `SITE_URL` sets the address used in links.
+- **Staff:** the **Registrations** workspace lists each published event's registrations, newest first, with payment status and invoice number. Events officers, finance officers and management can see it (`registrations.read`).
+
+| Collection | Holds |
+| --- | --- |
+| `eventRegistrations/{slug}` | Registered count for capacity |
+| `eventRegistrations/{slug}/entries/{sha256(email)}` | One registration: ticket snapshot, attendee, payment status, invoice number |
+| `invoices/{number}` | Invoice lines, total, bill-to and status |
+| `invoiceAccess/{sha256(token)}` | Link from a private invoice token to its invoice |
+| `counters/invoices-{year}` | Next invoice sequence |
+| `mail/{id}` | Outgoing email queue |
+
+None of these collections can be read by browser clients.
+
 ## Public event data
 
 The application reads the default Firestore database using the Firebase client SDK in a server-only module. Firestore rules allow public reads of individual documents in `publicEvents`. Client writes and other collections have no allow rule. Everything written into a public document can be read directly, including any fields that the website does not display. Publish only information approved for the public website.

@@ -1,7 +1,7 @@
 import "server-only";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
-import { staffAdmin } from "../firebase/staff-admin.ts";
+import { adminApp } from "../firebase/admin.ts";
 import type { Actor } from "../../features/access/model.ts";
 import { WorkflowError } from "./error.ts";
 
@@ -10,7 +10,7 @@ const signedOutCodes = new Set(["auth/id-token-expired", "auth/id-token-revoked"
 
 /** Verifies the caller's ID token. Permission checks happen in each feature, inside its transaction. */
 export async function staffContext(token: string) {
-  const app = staffAdmin();
+  const app = adminApp();
   if (typeof token !== "string" || !token) throw new WorkflowError("Sign in to continue.");
   const identity = await getAuth(app).verifyIdToken(token, true).catch((error: unknown) => {
     if (signedOutCodes.has((error as { code?: string }).code ?? "")) {

@@ -9,11 +9,13 @@ import { EventsWorkspace } from "./workspace";
 import { MembersWorkspace } from "./members-workspace";
 import { StaffAccessWorkspace } from "./staff-access-workspace";
 import { ActivityWorkspace } from "./activity-workspace";
+import { RegistrationsWorkspace } from "./registrations-workspace";
 
 type Access = Extract<Awaited<ReturnType<typeof getMyAccess>>, { ok: true }>["value"];
 
 const workspaces = [
   { id: "events", label: "Events", permission: "events.draft" },
+  { id: "registrations", label: "Registrations", permission: "registrations.read" },
   { id: "members", label: "Members", permission: "members.manage" },
   { id: "staff", label: "Staff access", permission: "staff.manage" },
   { id: "activity", label: "Activity", permission: "activity.read" },
@@ -50,6 +52,7 @@ export function StaffAreas({ user }: { user: User }) {
       {available.map(w => <button key={w.id} aria-pressed={current.id === w.id} onClick={() => setActive(w.id)}>{w.label}</button>)}
     </nav>}
     {current.id === "events" && <EventsWorkspace user={user} />}
+    {current.id === "registrations" && <RegistrationsWorkspace user={user} />}
     {current.id === "members" && <MembersWorkspace user={user} />}
     {current.id === "staff" && <StaffAccessWorkspace user={user} />}
     {current.id === "activity" && <ActivityWorkspace user={user} />}
