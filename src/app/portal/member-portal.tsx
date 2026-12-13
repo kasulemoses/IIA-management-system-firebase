@@ -1,11 +1,8 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { getApps, initializeApp } from "firebase/app";
-import {
-  browserLocalPersistence, connectAuthEmulator, getAuth, initializeAuth, isSignInWithEmailLink, onAuthStateChanged,
-  signInWithEmailLink, signOut, type Auth, type User,
-} from "firebase/auth";
+import { isSignInWithEmailLink, onAuthStateChanged, signInWithEmailLink, signOut, type Auth, type User } from "firebase/auth";
+import { emailLinkAuth, linkError } from "@/lib/auth/email-link-client";
 import { formatEventSchedule, formatUgx } from "@/features/events/event-time";
 import { memberStatuses } from "@/features/members/model";
 import { standing, type PortalDocument } from "@/features/portal/model";
@@ -20,22 +17,7 @@ type Portal = Extract<Awaited<ReturnType<typeof getMyPortal>>, { ok: true }>["va
 /** Remembers which address a link was sent to, so opening it on the same device signs straight in. */
 const emailKey = "iia.portalEmail";
 
-function memberAuth({ projectId, apiKey, emulator }: Config) {
-  const existing = getApps().find(app => app.name === "member-browser");
-  if (existing) return getAuth(existing);
-  const auth = initializeAuth(initializeApp({ projectId, apiKey }, "member-browser"), { persistence: browserLocalPersistence });
-  if (emulator) connectAuthEmulator(auth, `http://${emulator}`, { disableWarnings: true });
-  return auth;
-}
-
-function linkError(error: unknown): string {
-  const code = (error as { code?: string })?.code ?? "";
-  if (code === "auth/invalid-email") return "That is not the address this link was sent to. Enter the email you asked the link for.";
-  if (code === "auth/invalid-action-code" || code === "auth/expired-action-code") {
-    return "This sign-in link has expired or has already been used. Ask for a new one below.";
-  }
-  return "Sign-in did not complete. Ask for a new link below.";
-}
+const memberAuth = (config: Config) => emailLinkAuth(config, "member-browser");
 
 export function MemberPortal({ config }: { config: Config }) {
   // `link` is a sign-in link opened on a device that does not know which address it was sent to.

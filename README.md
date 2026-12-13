@@ -9,7 +9,7 @@ Use Node.js 24, npm, the Firebase CLI and a Java runtime supported by your Fireb
 ```sh
 npm ci
 cp .env.example .env.local
-firebase emulators:start --only auth,firestore --project demo-iia-uganda
+firebase emulators:start --only auth,firestore,storage --project demo-iia-uganda
 ```
 
 In another terminal, from the same directory, run:
@@ -143,6 +143,25 @@ Hired check-in companies and volunteers (§1, 6–10 per event) should be given 
 
 Registrations made before tickets existed have no ticket link or search keys. There are no such registrations in production yet.
 
+## Membership applications
+
+Applicants start at **/apply** ("Join" in the site header). They enter their email and receive a one-time sign-in link; there is no password. The link brings them back to `/apply`. Opened in another browser, it asks which address it was sent to. The same link works for coming back to a saved draft.
+
+The form saves on **Save and continue later**, and nothing is required until **Submit application**, which lists everything still missing. Documents upload straight away through a server action:
+
+| Document | Required | Accepted |
+| --- | --- | --- |
+| Passport-size photo | Yes | JPEG or PNG, up to 2 MB |
+| Highest academic certificate | Yes | PDF, up to 4 MB |
+| Supervisor's reference letter | Yes | PDF, up to 4 MB |
+| Professional certificates, CV | No | PDF, up to 4 MB |
+
+The server checks each file's real type from its first bytes and stores it in Firebase Storage at `applications/{uid}/{kind}-{random}`. `storage.rules` denies all browser access, so only server code reads documents. Replacing or removing a document deletes the old file.
+
+Submission runs in one transaction. It refuses an application whose email belongs to a member record (former members are reinstated instead). It then issues the joining-fee invoice (source `membershipApplication`), emails the applicant the invoice link, emails every active Membership officer and `IIA_NOTIFICATIONS_EMAIL`, and logs `application.submit`. After that the application can no longer be edited. When Management approves the invoice's payment, the application is marked paid and the income is counted under "Membership applications".
+
+Set `IIA_APPLICATION_FEE_UGX` to the joining fee, confirmed as `500000` (UGX 500,000). Without it, applicants can save drafts but not submit.
+
 ## Staff overview
 
 Staff open on **Overview** (questionnaire §11). Each section appears only for roles allowed to see it, and figures are read when the page opens (**Refresh** reloads them).
@@ -224,13 +243,13 @@ Tests exercise the event repository with the real Firebase SDK and simulated Fir
 The integration suite signs in disposable users on the real local Auth and Firestore emulators. It covers authorised and denied actions, overlapping edits, public visibility, history, staff access grants, delegation limits, revocation and the activity log.
 
 ```sh
-firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:integration"
+firebase emulators:exec --only auth,firestore,storage --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3112. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports, the staff overview and staff reports with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3113. They exercise event publishing, staff access, registration, payments, check-in, event reports, the member register, the member portal, profile updates, history imports, the staff overview, staff reports and membership applications with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
 
 ```sh
-firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:browser"
+firebase emulators:exec --only auth,firestore,storage --project demo-iia-uganda "npm run test:browser"
 ```
 
 ## Member register and migration
@@ -334,4 +353,4 @@ The [sample exception report](docs/migration/sample-review.md) includes a fictio
 
 ## Hosted configuration
 
-For a Vercel preview, configure a development Firebase project with the rules in this repository. Set `FIREBASE_PROJECT_ID` and `FIREBASE_API_KEY` to that project's ID and Firebase web API key. Leave both emulator host variables unset on Vercel. Staff operations require server-side Firebase Admin credentials using application default credentials or the paired `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` secret variables for the configured project. Scope the service account to Firestore data access and Firebase Authentication user lookup. Keep its private key exclusively in server-side secrets. Use a separate Firebase project for production. This public read path uses no service account. Deploying Firebase rules and provisioning a Vercel environment are separate operations.
+For a Vercel preview, configure a development Firebase project with the rules in this repository. Set `FIREBASE_PROJECT_ID` and `FIREBASE_API_KEY` to that project's ID and Firebase web API key. Leave the emulator host variables unset on Vercel. Application documents use the project's default Storage bucket, or `FIREBASE_STORAGE_BUCKET`; deploy `storage.rules` with the other rules, and give the service account object access to that bucket. Set `IIA_APPLICATION_FEE_UGX=500000` (the confirmed joining fee) in each environment that takes applications. Staff operations require server-side Firebase Admin credentials using application default credentials or the paired `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` secret variables for the configured project. Scope the service account to Firestore data access and Firebase Authentication user lookup. Keep its private key exclusively in server-side secrets. Use a separate Firebase project for production. This public read path uses no service account. Deploying Firebase rules and provisioning a Vercel environment are separate operations.

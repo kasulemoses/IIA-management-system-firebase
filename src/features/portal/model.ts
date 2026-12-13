@@ -20,10 +20,10 @@ export const standing: Record<MemberStatus, { title: string; detail: string; ton
  * code; the link brings the member straight back to the portal, where the
  * browser completes sign-in, so no Firebase-hosted page is involved.
  */
-export function portalSignInUrl(generatedLink: string, site: string, apiKey: string): string {
+export function portalSignInUrl(generatedLink: string, site: string, apiKey: string, path = "/portal"): string {
   const code = new URL(generatedLink).searchParams.get("oobCode");
   if (!code) throw new Error("Firebase did not return a sign-in code.");
-  const url = new URL("/portal", site);
+  const url = new URL(path, site);
   url.search = new URLSearchParams({ mode: "signIn", oobCode: code, apiKey }).toString();
   return url.toString();
 }

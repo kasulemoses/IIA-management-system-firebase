@@ -28,12 +28,15 @@ export function visibleSections(granted: ReadonlySet<Permission>): Set<Dashboard
  */
 export const incomeCategories = {
   events: "Event registrations",
+  applications: "Membership applications",
   other: "Other",
 } as const;
 export type IncomeCategory = keyof typeof incomeCategories;
 
 export function incomeCategory(source: { type?: unknown } | null | undefined): IncomeCategory {
-  return source?.type === "eventRegistration" ? "events" : "other";
+  if (source?.type === "eventRegistration") return "events";
+  if (source?.type === "membershipApplication") return "applications";
+  return "other";
 }
 
 /** Days before a paid-through date when a member counts as "expiring soon". */

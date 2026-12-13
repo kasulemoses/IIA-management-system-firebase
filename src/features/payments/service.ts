@@ -206,10 +206,13 @@ export async function approvePayment(token: string, paymentId: string) {
     if (Number(invoice.get("totalUgx")) !== Number(payment.get("amountUgx"))) {
       throw new WorkflowError("The amount no longer matches the invoice. Reject this payment with a reason.");
     }
-    const source = invoice.get("source") as { type: string; eventSlug: string; registrationId: string } | undefined;
+    const source = invoice.get("source") as { type: string; eventSlug?: string; registrationId?: string; applicationId?: string } | undefined;
     const registrationRef = source?.type === "eventRegistration"
       ? db.doc(`eventRegistrations/${source.eventSlug}/entries/${source.registrationId}`) : null;
     const registration = registrationRef ? await tx.get(registrationRef) : null;
+    const applicationRef = source?.type === "membershipApplication"
+      ? db.doc(`applications/${source.applicationId}`) : null;
+    const application = applicationRef ? await tx.get(applicationRef) : null;
     const year = kampalaYear(now);
     const counterRef = db.doc(`counters/receipts-${year}`);
     const counter = await tx.get(counterRef);
@@ -241,6 +244,7 @@ export async function approvePayment(token: string, paymentId: string) {
     tx.update(paymentRef, { status: "approved", decidedBy: ctx.actor, decidedAt: FieldValue.serverTimestamp(), receiptNumber });
     tx.update(invoiceRef, { status: "paid", paidAt: FieldValue.serverTimestamp(), paymentId: payment.id, receiptNumber });
     if (registration?.exists) tx.update(registrationRef!, { "payment.status": "paid", receiptNumber });
+    if (application?.exists) tx.update(applicationRef!, { "payment.status": "paid", receiptNumber });
     recordActivity(tx, db, ctx.actor, {
       area: "payments", action: "payment.approve", target: payment.id,
       summary: `Approved ${formatUgx(Number(payment.get("amountUgx")))} for ${invoice.id} and issued receipt ${receiptNumber}`,
