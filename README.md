@@ -143,6 +143,22 @@ Hired check-in companies and volunteers (§1, 6–10 per event) should be given 
 
 Registrations made before tickets existed have no ticket link or search keys. There are no such registrations in production yet.
 
+## Event reports
+
+In the staff **Registrations** workspace, each event has a **Report** view and an attendee list download. Anyone with `registrations.read` can open them: events officers, finance and management. The report is worked out from the registrations when it is opened, so it is always current:
+- **Totals:** registered (against capacity), paid, awaiting payment, free tickets, checked in, and in-person participants not yet checked in. These become *No-shows* once the event has ended. Online participants are counted separately because they do not pass a desk.
+- **Breakdowns:** by ticket type, verified members against non-members, and the ten largest organisations. Organisation names are grouped regardless of capitals and spacing.
+- **Income** (`finance.read`, Finance and Management only, §11.3): amounts invoiced, received through approved receipts, and outstanding, with received money split by payment method.
+- **Print:** the report prints without the workspace controls.
+
+**Download attendee list (Excel CSV)** saves every registration with contact details, ticket, payment, invoice, receipt, registration time and check-in time and desk:
+- Excel opens it directly; it has a byte-order mark, so accented names stay intact.
+- Times are Kampala time.
+- A value starting with `=`, `+`, `-` or `@` is prefixed with an apostrophe so it cannot run as a formula. Phone numbers beginning `+256` therefore show a leading apostrophe.
+- Each download is recorded in the activity log with who made it, because the file holds personal data.
+
+Session and CPD attendance, refunds and cancellations will join the report with those features. Excel (.xlsx) and PDF exports across all reports belong to Phase 3.
+
 ## Public event data
 
 The application reads the default Firestore database using the Firebase client SDK in a server-only module. Firestore rules allow public reads of individual documents in `publicEvents`. Client writes and other collections have no allow rule. Everything written into a public document can be read directly, including any fields that the website does not display. Publish only information approved for the public website.
@@ -181,7 +197,7 @@ The integration suite signs in disposable users on the real local Auth and Fires
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:integration"
 ```
 
-For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3105. They exercise event publishing, staff access, registration, payments and check-in with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
+For a browser check, build first, install Chromium with `npx playwright-core install chromium`, then run the following command. Alternatively set `CHROME_BIN` to an installed Chrome executable. The suites start Next.js on ports 3100 to 3106. They exercise event publishing, staff access, registration, payments, check-in and event reports with several roles, including camera scanning through Chrome's fake camera. They check desktop and narrow layouts and save screenshots under `test-results/`.
 
 ```sh
 firebase emulators:exec --only auth,firestore --project demo-iia-uganda "npm run test:browser"

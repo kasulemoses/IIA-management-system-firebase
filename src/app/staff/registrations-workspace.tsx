@@ -5,7 +5,8 @@ import type { User } from "firebase/auth";
 import { formatUgx } from "@/features/events/event-time";
 import { attendanceLabels, paymentLabels } from "@/features/registrations/model";
 import { formatKampalaDate, formatKampalaDateTime } from "@/lib/format/dates";
-import { getRegistrationEvents, getRegistrations } from "./registration-actions";
+import { downloadAttendees, getRegistrationEvents, getRegistrations } from "./registration-actions";
+import { EventReportPanel } from "./event-report";
 
 type Events = Extract<Awaited<ReturnType<typeof getRegistrationEvents>>, { ok: true }>["value"];
 type Page = Extract<Awaited<ReturnType<typeof getRegistrations>>, { ok: true }>["value"];
@@ -27,7 +28,7 @@ export function RegistrationsWorkspace({ user }: { user: User }) {
     return () => { current = false; };
   }, [user]);
 
-  if (selected) return <EventRegistrations user={user} event={selected} onBack={() => setSelected(null)} />;
+  if (selected) return <EventView user={user} event={selected} onBack={() => setSelected(null)} />;
   return <>
     <h1>Registrations</h1>
     {error && <p role="alert">{error}</p>}
@@ -42,7 +43,41 @@ export function RegistrationsWorkspace({ user }: { user: User }) {
   </>;
 }
 
-function EventRegistrations({ user, event, onBack }: { user: User; event: Events[number]; onBack: () => void }) {
+function EventView({ user, event, onBack }: { user: User; event: Events[number]; onBack: () => void }) {
+  const [view, setView] = useState<"participants" | "report">("participants");
+  const [downloading, setDownloading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function download() {
+    setDownloading(true); setError("");
+    try {
+      const r = await downloadAttendees(await user.getIdToken(), event.slug);
+      if (!r.ok) { setError(r.message); return; }
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([r.value.csv], { type: "text/csv;charset=utf-8" }));
+      link.download = r.value.filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    } catch { setError("Could not prepare the attendee list. Try again."); }
+    finally { setDownloading(false); }
+  }
+
+  return <>
+    <button onClick={onBack} className="print:hidden">All events</button>
+    <h1 className="mt-6 break-words">{event.title}</h1>
+    <div className="mb-6 flex flex-wrap gap-2 print:hidden">
+      <div role="group" aria-label="Show" className="flex gap-2">
+        <button aria-pressed={view === "participants"} onClick={() => setView("participants")}>Participants</button>
+        <button aria-pressed={view === "report"} onClick={() => setView("report")}>Report</button>
+      </div>
+      <button onClick={() => void download()} disabled={downloading}>{downloading ? "Preparing…" : "Download attendee list (Excel CSV)"}</button>
+    </div>
+    {error && <p role="alert" className="mb-4">{error}</p>}
+    {view === "participants" ? <EventRegistrations user={user} event={event} /> : <EventReportPanel user={user} slug={event.slug} />}
+  </>;
+}
+
+function EventRegistrations({ user, event }: { user: User; event: Events[number] }) {
   const [page, setPage] = useState<Page>();
   const [cursor, setCursor] = useState<string>();
   const [busy, setBusy] = useState(true);
@@ -61,8 +96,6 @@ function EventRegistrations({ user, event, onBack }: { user: User; event: Events
 
   const unpaid = page?.items.filter(r => r.paymentStatus === "unpaid").length ?? 0;
   return <>
-    <button onClick={onBack}>All events</button>
-    <h1 className="mt-6 break-words">{event.title}</h1>
     {page && <p className="mb-4">{capacityText(page.registered, page.capacity)}{unpaid > 0 && <> · {unpaid} shown awaiting payment</>}</p>}
     {error && <p role="alert">{error}</p>}
     {busy && <p role="status">Loading registrations…</p>}
